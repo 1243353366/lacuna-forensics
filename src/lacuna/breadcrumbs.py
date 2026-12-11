@@ -105,6 +105,71 @@ PATTERNS = [
 _EMOJI_RE = re.compile(
     "[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]")
 
+# Necessary-condition triggers per pattern type, checked once per
+# artifact against the casefolded text (C-speed substring search;
+# casefold, not lower, so Unicode IGNORECASE matches like
+# "paſſword" still trip the "password" trigger)
+# instead of running all 16 regexes on every line. Benchmark
+# 2026-12-11: benign 100x200KB took 18.2s and 5000x2KB 9.3s with
+# the per-line x per-pattern loop (~1s/MB), too slow at the stated
+# MAX_ARTIFACTS x MAX_TEXT bounds. A pattern whose trigger is
+# absent cannot match, so gating changes speed, never findings;
+# equivalence is pinned by tests against the ungated pattern set.
+# Each trigger set must stay a necessary condition for its regex:
+# e.g. api[_-]?key/private[_-]?key imply "api"/"private" present,
+# USER[_-]?AGENT implies "agent", i'?m sorry implies "m sorry".
+_TRIGGERS = {
+    "secret_assignment": ("password", "passwd", "secret", "token",
+                          "api", "private"),
+    "secret_assignment_unquoted": ("password", "passwd", "secret",
+                                   "token", "api", "private"),
+    "bearer_token": ("bearer",),
+    "todo_secret": ("todo", "fixme", "xxx", "hack"),
+    "build_path_username": ("/home/", "/users/", ":\\users\\"),
+    "internal_hostname": (".internal", ".local", ".corp", ".lan",
+                          ".intranet"),
+    "user_agent_string": ("agent",),
+    "borrowed_from": ("borrowed", "copied", "adapted", "taken",
+                      "forked"),
+    "person_reference": ("'s",),
+    "debug_backdoor_pattern": ("admin", "unlock", "disable",
+                               "bypass", "backdoor"),
+    "disabled_feature": ("false", "executesupersecret"),
+    "angry_comment": ("do not touch", "why is this still here",
+                      "m sorry", "temporary fix",
+                      "seriously temporary", "do not remove"),
+    "fake_variable_name": ("definitely_not", "not_a_password",
+                           "secret_nuclear", "totally_not"),
+    "author_marker": ("author",),
+}
+# Patterns whose necessary condition is not a plain substring:
+# disabled_feature also matches `if 0:`, timestamp_comment needs a
+# 20xx year, todo_fixme is case-sensitive (TODO/FIXME only).
+_TRIGGER_RES = {
+    "disabled_feature": re.compile(r"if\s+0\s*:"),
+    "timestamp_comment": re.compile(r"20\d\d"),
+}
+
+
+def _candidate_patterns(text):
+    """PATTERNS subset that could match `text`, order preserved."""
+    lower = text.casefold()
+    out = []
+    for entry in PATTERNS:
+        typ = entry[0]
+        if typ == "todo_fixme":
+            if "TODO" in text or "FIXME" in text:
+                out.append(entry)
+            continue
+        triggers = _TRIGGERS.get(typ)
+        if triggers and any(t in lower for t in triggers):
+            out.append(entry)
+            continue
+        trigger_re = _TRIGGER_RES.get(typ)
+        if trigger_re is not None and trigger_re.search(lower):
+            out.append(entry)
+    return out
+
 
 def _hash(value):
     return hashlib.sha256(value.encode("utf-8", "replace")).hexdigest()[:12]
@@ -113,9 +178,10 @@ def _hash(value):
 _SECRET_TYPES = {t for t, _rx, g, _d in PATTERNS if g}
 
 
-def _secret_values(text):
+def _secret_values(text, candidates=None):
     vals = set()
-    for typ, rx, group, _desc in PATTERNS:
+    for typ, rx, group, _desc in (
+            PATTERNS if candidates is None else candidates):
         if group:
             for m in rx.finditer(text):
                 v = m.group(group)
@@ -133,7 +199,7 @@ def _redact_metadata(value, limit, secret_values=()):
     for v in sorted(secret_values, key=len, reverse=True):
         if v in out:
             out = out.replace(v, "[redacted]")
-    for typ, rx, group, _desc in PATTERNS:
+    for typ, rx, group, _desc in _candidate_patterns(out):
         if group:
             out = rx.sub(f"[redacted:{typ}]", out)
     return out[:limit]
@@ -157,7 +223,8 @@ def analyze_breadcrumbs(artifacts):
         if not isinstance(text, str):
             continue
         text = text[:MAX_TEXT]
-        secrets = _secret_values(text)
+        candidates = _candidate_patterns(text)
+        secrets = _secret_values(text, candidates)
         repo = _redact_metadata(art.get("repo") or "unknown", 200, secrets)
         kind = _redact_metadata(art.get("kind") or "text", 50, secrets)
         location = _redact_metadata(art.get("location") or "", 300, secrets)
@@ -165,8 +232,16 @@ def analyze_breadcrumbs(artifacts):
         for emoji in set(_EMOJI_RE.findall(text)):
             if emoji != "\uFE0F":
                 emoji_repos[emoji].add(repo)
+        # Once the findings cap is full, no finding or marker can be
+        # added (the cap check breaks before append), so scanning
+        # further lines would only discard matches. Emoji/scanned
+        # counting above still runs for every artifact, as before.
+        if len(findings) >= MAX_FINDINGS or not candidates:
+            continue
         for lineno, line in enumerate(text.splitlines(), 1):
-            for typ, rx, secret_group, desc in PATTERNS:
+            if len(findings) >= MAX_FINDINGS:
+                break
+            for typ, rx, secret_group, desc in candidates:
                 for m in rx.finditer(line):
                     if len(findings) >= MAX_FINDINGS:
                         break

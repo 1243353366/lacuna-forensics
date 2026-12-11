@@ -6,25 +6,34 @@
 <title>Lacuna — breadcrumb forensics for any public GitHub account</title>
 <meta name="description" content="Forensics of absence and accidental breadcrumbs in public GitHub artifacts. No verdict, redacted secrets, epistemology labels.">
 <style>
+:root{color-scheme:light dark}
 body{font-family:system-ui,sans-serif;max-width:56rem;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#111;background:#fff}
-@media(prefers-color-scheme:dark){body{background:#111;color:#eee}a{color:#8ab4ff}}
-label{font-weight:600}input{width:100%;padding:.6rem;font-size:1rem;box-sizing:border-box}
-button{padding:.6rem 1rem;font-size:1rem;margin:.5rem .5rem .5rem 0;cursor:pointer}
-:focus-visible{outline:3px solid #f5c400;outline-offset:2px}
+label{font-weight:600}input{width:100%;padding:.6rem;font-size:1rem;box-sizing:border-box;color:#111;background:#fff;border:2px solid #555}
+button{padding:.6rem 1rem;font-size:1rem;margin:.5rem .5rem .5rem 0;cursor:pointer;color:#111;background:#eee;border:2px solid #555}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid #005fcc;outline-offset:2px}
 .badge{background:#f5c400;color:#111;padding:.6rem;font-weight:700}
 pre{white-space:pre-wrap;word-break:break-word;background:#8882;padding:1rem}
-.skip{position:absolute;left:-9999px}.skip:focus{left:0}
+.skip{position:absolute;left:-9999px;top:0}
+.skip:focus{left:0;background:#fff;color:#005fcc;padding:.6rem 1rem;z-index:1}
+@media(prefers-color-scheme:dark){
+body{background:#111;color:#eee}a{color:#8ab4ff}
+input{color:#eee;background:#1a1a1a;border-color:#999}
+button{color:#eee;background:#2a2a2a;border-color:#999}
+:focus-visible{outline-color:#8ab4ff}
+.skip:focus{background:#111;color:#8ab4ff}
+}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
-<main id="main">
+<main id="main" tabindex="-1">
 <h1>Lacuna — breadcrumb forensics</h1>
 <p>Forensics of absence and accidental breadcrumbs in <strong>public</strong>
 GitHub artifacts: build paths, internal hostnames, borrowed-from
 references, debug switches, marker signatures, secret-like assignments
 (<strong>values always redacted</strong>, hash prefix only).</p>
-<p class="badge" role="img" aria-label="Disclosure: public GitHub API only, no tracking, no IP storage by this page, suspected secrets redacted">
+<p class="badge">
 DISCLOSED: PUBLIC API ONLY — NO TRACKING — NO IP STORAGE BY THIS PAGE — SECRETS REDACTED</p>
 <p><strong>User mode is shallow:</strong> a username analyzes repo
 descriptions only (up to 100 repos). Use owner/repo for the deeper
@@ -36,7 +45,8 @@ claim: pattern presence is <em>directly_present</em>, meaning is at most
 <em>plausible_explanation</em>, ordinary explanations first.</p>
 <form id="form">
 <label for="target">Public GitHub username, owner/repo, or URL</label>
-<input id="target" name="target" required autocomplete="off"
+<p id="target-hint">Username mode is shallow (descriptions only); owner/repo adds commits and README.</p>
+<input id="target" name="target" required autocomplete="off" spellcheck="false" aria-describedby="target-hint"
  placeholder="e.g. 1243353366 or https://github.com/1243353366/lacuna-forensics">
 <button type="submit">Analyze public artifacts</button>
 <button type="button" id="export" disabled>Export report JSON</button>

@@ -91,5 +91,76 @@ class T(unittest.TestCase):
                 fh.seek(10 * 1024 * 1024)
                 fh.write(b"[]")
             self.assertEqual(main(["breadcrumbs", "--snapshot", str(big)]), 2)
+class TriggerGatingEquivalenceTests(unittest.TestCase):
+    """The trigger prefilter (performance) must never change findings:
+    compare against the ungated per-line x per-pattern reference."""
+
+    FRAGMENTS = [
+        'password: "hunter2secret"', "passwd=abc12345", "APIKEY = 'xyz98765'",
+        "api-key: 'xyz98765'", "private_key = 'xyz98765'",
+        "token=unquotedsecret99", "Authorization: Bearer abcdefgh12345678",
+        "TODO rotate the secret", "FIXME credential handling", "XXX hack key",
+        "C:\\Users\\Mike\\Desktop\\x", "/home/someuser/project/f.py",
+        "/Users/someuser/project/f.py", "host db1.internal", "a.local",
+        "b.corp", "c.lan", "d.intranet", 'USER_AGENT = "Phoenix-Node-4"',
+        "user-agent: 'SomeAgent/1.0'", "borrowed from greg", "copied from x/y",
+        "adapted from z", "taken from w", "forked from v",
+        "Alex's version", "Greg's script", 'username == "admin"',
+        "unlock_everything()", "disable_logging()", "bypass_auth()",
+        "backdoor", "if (false) {}", "if 0:", "FEATURE_X = false",
+        "executeSuperSecretMode()", "DO NOT TOUCH", "why is this still here",
+        "i'm sorry", "im sorry", "TEMPORARY FIX", "seriously temporary",
+        "do not remove", "2022-04-17 11:36", "4/17/2022 11:36 PM",
+        "definitely_not_password", "not_a_password", "secret_nuclear_codes",
+        "totally_not_a_thing", 'AUTHOR = "ShadowWolf69"', "TODO fix",
+        "FIXME later", "todo lowercase only", "ordinary prose, no markers",
+        "capital apiary privateer authorial taken-for-granted",
+        "", "   ", "12345 2022 no time here",
+        "paſſword: 'hunter2xyz'",  # Unicode IGNORECASE: ſ matches s
+    ]
+
+    def _reference_counts(self, texts):
+        from lacuna.breadcrumbs import PATTERNS
+        counts = {}
+        for text in texts:
+            for line in text.splitlines():
+                for typ, rx, _g, _d in PATTERNS:
+                    n = len(rx.findall(line))
+                    if n:
+                        counts[typ] = counts.get(typ, 0) + n
+        return counts
+
+    def test_gated_matches_ungated_reference(self):
+        # One artifact per fragment, plus all fragments combined.
+        texts = self.FRAGMENTS + ["\n".join(self.FRAGMENTS)]
+        arts = [{"repo": f"r{i}", "kind": "text", "location": "f",
+                 "text": t} for i, t in enumerate(texts)]
+        r = analyze_breadcrumbs(arts)
+        self.assertEqual(r["counts_by_type"], self._reference_counts(texts))
+        self.assertFalse(r["truncated"])
+
+    def test_cap_freezes_findings_but_counts_scanned_and_emoji(self):
+        dense = "TODO x\n" * 3000  # > MAX_FINDINGS findings in artifact 1
+        r = analyze_breadcrumbs([
+            {"repo": "a/one", "kind": "text", "location": "f", "text": dense + "🐸"},
+            {"repo": "a/two", "kind": "text", "location": "f",
+             "text": "TODO later 🐸"}])
+        self.assertEqual(len(r["findings"]), 2000)
+        self.assertTrue(r["truncated"])
+        self.assertEqual(r["artifacts_scanned"], 2)
+        self.assertTrue(any(m["marker_kind"] == "emoji"
+                            and m["repo_count"] == 2
+                            for m in r["repeated_markers"]))
+        self.assertTrue(all(f["repo"] == "a/one" for f in r["findings"]))
+
+    def test_benign_large_text_no_findings(self):
+        text = "ordinary prose with no markers at all here\n" * 4500
+        r = analyze_breadcrumbs(
+            [{"repo": f"r{i}", "kind": "readme", "location": "README",
+              "text": text} for i in range(20)])
+        self.assertEqual(r["findings"], [])
+        self.assertEqual(r["artifacts_scanned"], 20)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -49,7 +49,11 @@ root; `--snapshot` is size-capped before reading.
 Python `lacuna.breadcrumbs.analyze_breadcrumbs` and JS
 `web/breadcrumbs.js` implement the same pattern set (parity tested
 on shared sample types; hash fallback in non-secure contexts is
-labelled `fnv…`, not SHA-256).
+labelled `fnv…`, not SHA-256). Python additionally gates each
+pattern behind a necessary-condition trigger substring checked once
+per artifact (performance only; equivalence to the ungated pattern
+set is regression-tested). JS is ungated; browser inputs are far
+smaller (descriptions/commits/README, bounded in `web/app.js`).
 
 ## Worked example, redacted (2026-12-11)
 
