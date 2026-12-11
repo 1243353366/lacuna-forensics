@@ -24,7 +24,7 @@ sources of confidence and are listed separately.
 | 7 | Configuration | PASS | CLI flags validated: bad skew/heartbeat/seeds/window produce clean errors (exit 2 / argparse), tested |
 | 8 | Schema | PARTIAL | Record/parameter schema enforced at ingest (field coercion, errors recorded); no formal JSON Schema published |
 | 9 | Build | PARTIAL | setuptools config present; package build (`python -m build`) not run in this pass |
-| 10 | Unit | PASS | 58 unittest tests pass (40 engine + 18 GitHub archaeology, mocked API, no live network) |
+| 10 | Unit | PASS | 63 unittest tests pass (engine + GitHub archaeology, mocked API, no live network in tests) |
 | 11 | Basic integration | PASS | demo/analyze/generate/evaluate/github CLI paths exercised; github offline snapshot + clear-learning CLI tested; --json strict-JSON checked |
 | 12 | Input | PASS | Adversarial input tests: unhashable fields, mixed seq types, malformed windows, string/NaN skew+heartbeat, NaN/Infinity JSON constants rejected; re-review: nesting capped at 100 levels (`_clean_value`/ingest/analyze, ~2000-deep JSON field nulled+recorded, ~10000-deep parser recursion recorded+skipped, direct nested list + self-referential structures recorded), seq=inf/1e999 recorded like ts=inf, huge-int ts/skew/heartbeat recorded not crashed |
 | 13 | Output | PASS | Strict JSON output asserted (`allow_nan=False`) across tests incl. fuzz; verdict always null; labels always in LABELS; re-review: extreme finite ts±skew (1e308±1e308) interval rejected+recorded instead of inf, heartbeat gap/ratio overflow reported as null counts, library report always strict-JSON serializable (500-trial extreme-value fuzz probe) |
@@ -95,7 +95,7 @@ sources of confidence and are listed separately.
 | 110 | Authenticity | INCONCLUSIVE | By design: chain proves handling, not truth. "A hash of a lie is a well-preserved lie" |
 | 111 | Tamper evidence | PASS | Tamper, reorder, truncation, extra-entry, underscore-field tests |
 | 112 | Reproducibility | PASS | Deterministic demo; seeded evaluation reproduces 1.000/1.000 gap, 1.000/0.667 contradiction (20 seeds) |
-| 113 | Forensic tool validation | PARTIAL | Synthetic evaluation with published method + adversarial tests; no real-log or accredited-lab validation |
+| 113 | Forensic tool validation | PARTIAL | Synthetic evaluation with published method + adversarial tests; one real-account case study (`docs/case-study-nov3.md`) where diffs recovered ground truth — method illustration, not a benchmark, calibrates no rates; no accredited-lab validation |
 | 114 | Analyst bias | PASS | Ordinary explanations first, deliberate deletion last/never selected, falsifiers on every conclusion, self-attack with real downgrades |
 | 115 | Alternative hypothesis | PASS | Competing explanations on every conclusion; lifecycle vs contradiction; explainable-window semantics |
 

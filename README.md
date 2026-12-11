@@ -133,6 +133,9 @@ never uploaded, one subject = one observation per pattern (poison
 cap), synthetic counts separate, baseline labelled uncalibrated until
 n is sufficient, one-command clear. Learning never upgrades a label
 into a verdict. Details and limits: `docs/github-archaeology.md`.
+Worked example on a real public account — a 29-repo alphabetical
+bulk touch, hypothesis tested component by component:
+`docs/case-study-nov3.md`.
 
 ## Architecture
 
@@ -150,6 +153,7 @@ docs/epistemology.md     the four labels and the rules
 docs/threat-model.md     limits, adversarial inputs, misuse risk
 docs/validation.md       validation matrix (125-method taxonomy, relevant subset)
 docs/github-archaeology.md  public-only collection, self-learning, guardrails
+docs/case-study-nov3.md  real-account bulk-touch case study, labelled claims
 ```
 
 ## Honest limits
