@@ -37,18 +37,26 @@ MAX_FINDINGS = 2000
 # (type, regex, secret_group or None, description)
 PATTERNS = [
     ("secret_assignment",
-     re.compile(r"(?i)\b(password|passwd|api[_-]?key|secret|token|"
-                r"private[_-]?key)\b\s*[:=]\s*['\"]([^'\"]{3,})['\"]"),
-     2, "secret-like assignment (value redacted)"),
+     re.compile(r"(?i)\b(?:[\w-]*?(?:password|passwd|api[_-]?key|"
+                r"secret|token|private[_-]?key)[\w-]*)\s*[:=]\s*"
+                r"['\"]([^'\"]{3,})['\"]"),
+     1, "secret-like assignment (value redacted)"),
     ("secret_assignment_unquoted",
-     re.compile(r"(?i)\b(password|passwd|api[_-]?key|secret|token|"
-                r"private[_-]?key)\b\s*[:=]\s*"
+     re.compile(r"(?i)\b(?:[\w-]*?(?:password|passwd|api[_-]?key|"
+                r"secret|token|private[_-]?key)[\w-]*)\s*[:=]\s*"
                 r"([A-Za-z0-9][A-Za-z0-9._~+/=-]{2,})"),
-     2, "unquoted secret-like assignment (value redacted)"),
+     1, "unquoted secret-like assignment (value redacted)"),
     ("bearer_token",
      re.compile(r"(?i)\b(?:Authorization\b\s*[:=]?\s*)?Bearer\s+"
                 r"([A-Za-z0-9][A-Za-z0-9._~+/=-]{7,})"),
      1, "bearer token (value redacted)"),
+    ("aws_access_key_id",
+     re.compile(r"\b((?:AKIA|ASIA|ABIA|ACCA)[0-9A-Z]{16})\b"),
+     1, "AWS access key id (value redacted)"),
+    ("jwt_token",
+     re.compile(r"\b(eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\."
+                r"[A-Za-z0-9_-]{10,})\b"),
+     1, "JWT-shaped token (value redacted)"),
     ("todo_secret",
      re.compile(r"(?i)\b(TODO|FIXME|XXX|HACK)\b[^\n]{0,80}?"
                 r"\b(password|secret|token|credential|key)\b"),
@@ -124,6 +132,8 @@ _TRIGGERS = {
     "secret_assignment_unquoted": ("password", "passwd", "secret",
                                    "token", "api", "private"),
     "bearer_token": ("bearer",),
+    "aws_access_key_id": ("akia", "asia", "abia", "acca"),
+    "jwt_token": ("eyj",),
     "todo_secret": ("todo", "fixme", "xxx", "hack"),
     "build_path_username": ("/home/", "/users/", ":\\users\\"),
     "internal_hostname": (".internal", ".local", ".corp", ".lan",
@@ -190,6 +200,25 @@ def _secret_values(text, candidates=None):
     return vals
 
 
+_CREDENTIAL_TOKEN_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{7,}")
+
+
+def _scrub_credential_tokens(out):
+    """Redact bare credential-shaped tokens (mixed letters+digits,
+    >=8 chars) in metadata. A secret that appears only in a file
+    name, artifact id, or corroboration note matches no assignment
+    pattern, so pattern redaction alone leaks it verbatim. This
+    over-redacts some ordinary names (oauth2-server, test1234);
+    that is the accepted cost of metadata never becoming the leak.
+    """
+    def repl(m):
+        tok = m.group(0)
+        if any(c.isdigit() for c in tok) and any(c.isalpha() for c in tok):
+            return "[redacted]"
+        return tok
+    return _CREDENTIAL_TOKEN_RE.sub(repl, out)
+
+
 def _redact_metadata(value, limit, secret_values=()):
     """Metadata (repo/kind/location) is emitted verbatim in reports
     and exports, so it gets the same redaction as text: secret-like
@@ -202,7 +231,7 @@ def _redact_metadata(value, limit, secret_values=()):
     for typ, rx, group, _desc in _candidate_patterns(out):
         if group:
             out = rx.sub(f"[redacted:{typ}]", out)
-    return out[:limit]
+    return _scrub_credential_tokens(out)[:limit]
 
 
 def analyze_breadcrumbs(artifacts):

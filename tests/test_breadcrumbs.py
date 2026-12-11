@@ -63,6 +63,24 @@ class T(unittest.TestCase):
             self.assertNotIn(v, blob)
         self.assertIn("bearer_token", r["counts_by_type"])
         self.assertIn("secret_assignment_unquoted", r["counts_by_type"])
+    def test_secret_only_in_metadata_and_aws_jwt(self):
+        secret = "hunter2secret"
+        jwt = ("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9."
+               "eyJzdWIiOiIxMjM0NTY3ODkwIn0."
+               "dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U")
+        r = analyze_breadcrumbs([
+            {"repo": f"a/{secret}", "kind": "text",
+             "location": f"{secret}.py", "text": "TODO x"},
+            {"repo": "a/y", "kind": "text", "location": ".env",
+             "text": "AWS_SECRET_ACCESS_KEY="
+                     "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\n"
+                     "ASIAIOSFODNN7EXAMPLE\n" + jwt}])
+        blob = json.dumps(r)
+        for v in (secret, "wJalrXUtnFEMI", "ASIAIOSFODNN7EXAMPLE", jwt):
+            self.assertNotIn(v, blob)
+        self.assertIn("aws_access_key_id", r["counts_by_type"])
+        self.assertIn("jwt_token", r["counts_by_type"])
+        self.assertIn("secret_assignment_unquoted", r["counts_by_type"])
     def test_snapshot_visibility_private(self):
         arts = artifacts_from_snapshot([
             {"name": "a", "description": "TODO", "visibility": "private"},

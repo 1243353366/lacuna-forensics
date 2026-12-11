@@ -49,3 +49,18 @@ test("parser anchored, dot segments, tree/query", () => {
   assert.deepEqual(parseGitHubInput("git@github.com:a/b.git"),
     { type: "repo", owner: "a", repo: "b" });
 });
+
+test("secret only in metadata, AWS and JWT", async () => {
+  const secret = "hunter2secret";
+  const jwt = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U";
+  const r = await analyzeBreadcrumbs([
+    { repo: `a/${secret}`, kind: "text", location: `${secret}.py`, text: "TODO x" },
+    { repo: "a/y", kind: "text", location: ".env",
+      text: "AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\nASIAIOSFODNN7EXAMPLE\n" + jwt }]);
+  const blob = JSON.stringify(r);
+  for (const v of [secret, "wJalrXUtnFEMI", "ASIAIOSFODNN7EXAMPLE", jwt])
+    assert.ok(!blob.includes(v), v);
+  assert.ok(r.counts_by_type.aws_access_key_id >= 1);
+  assert.ok(r.counts_by_type.jwt_token >= 1);
+  assert.ok(r.counts_by_type.secret_assignment_unquoted >= 1);
+});

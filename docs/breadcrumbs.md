@@ -1,6 +1,8 @@
 # Breadcrumb forensics
 
-Accidental artifacts in public text: secret-like assignments (quoted, unquoted, and Bearer tokens),
+Accidental artifacts in public text: secret-like assignments (quoted,
+unquoted incl. compound env names like AWS_SECRET_ACCESS_KEY, bearer
+tokens, AWS access-key ids, JWT-shaped tokens),
 TODO/FIXME near secret vocabulary, build/home paths with usernames,
 internal hostnames, hard-coded user-agents, borrowed-from and
 named-person references, debug/admin bypass patterns, disabled

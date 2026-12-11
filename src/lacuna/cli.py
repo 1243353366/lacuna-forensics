@@ -17,6 +17,7 @@ from .github import (GitHubClient, GitHubError, analyze_github_snapshot,
                      update_learning_store)
 from .evaluate import evaluate
 from .breadcrumbs import analyze_breadcrumbs, artifacts_from_snapshot
+from .ai_breadcrumbs import analyze_ai_breadcrumbs
 from .synthetic import HEARTBEAT, SKEW, generate
 
 
@@ -161,6 +162,70 @@ def _cmd_github(args, parser):
         return 2
 
 
+def _collect_artifacts(snapshot, path):
+    """Shared bounded collection for breadcrumbs/ai-breadcrumbs.
+    Returns (artifacts, error_message_or_None). Symlink-contained,
+    size-capped, never follows links out of the given root."""
+    arts = []
+    try:
+        if snapshot:
+            from pathlib import Path as _P
+            snap = _P(snapshot)
+            if snap.stat().st_size > SNAPSHOT_MAX_BYTES:
+                return [], (f"snapshot exceeds {SNAPSHOT_MAX_BYTES} "
+                            "byte offline size bound")
+            with open(snap, "rb") as fh:
+                raw = fh.read(SNAPSHOT_MAX_BYTES + 1)
+            if len(raw) > SNAPSHOT_MAX_BYTES:
+                return [], "snapshot exceeds size bound"
+            arts += artifacts_from_snapshot(
+                json.loads(raw.decode("utf-8")))
+        if path:
+            from pathlib import Path as _P
+            root = _P(path).resolve()
+            if not root.is_dir():
+                return [], f"--path {path!r} is not a directory"
+            suffixes = {".py", ".js", ".md", ".txt", ".json",
+                        ".toml", ".yml", ".yaml", ".html",
+                        ".css", ".sh", ".c", ".h"}
+            visited = 0
+            for dirpath, dirnames, filenames in os.walk(
+                    root, followlinks=False):
+                dirnames[:] = sorted(
+                    d for d in dirnames
+                    if not (_P(dirpath) / d).is_symlink())[:500]
+                for name in sorted(filenames):
+                    visited += 1
+                    if visited > 5000 or len(arts) >= 5000:
+                        break
+                    f = _P(dirpath) / name
+                    if f.suffix.lower() not in suffixes:
+                        continue
+                    try:
+                        resolved = f.resolve()
+                        if not resolved.is_relative_to(root):
+                            continue  # symlink escape: contained
+                        if not resolved.is_file():
+                            continue
+                        with open(resolved, "rb") as fh:
+                            data = fh.read(200_001)
+                        if len(data) > 200_000:
+                            continue
+                        arts.append({
+                            "repo": root.name, "kind": "file",
+                            "location": str(
+                                resolved.relative_to(root)),
+                            "text": data.decode(
+                                "utf-8", errors="ignore")})
+                    except OSError:
+                        continue
+                if visited > 5000 or len(arts) >= 5000:
+                    break
+    except (OSError, ValueError) as exc:
+        return [], str(getattr(exc, "strerror", None) or exc)
+    return arts, None
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="lacuna",
                                 description="Forensics of absence. No verdicts.")
@@ -212,6 +277,12 @@ def main(argv=None):
     bc.add_argument("--snapshot", default=None, help="github snapshot JSON, offline")
     bc.add_argument("--path", default=None, help="local directory to scan (bounded)")
     bc.add_argument("--json", action="store_true")
+    ab = sub.add_parser("ai-breadcrumbs", help="AI/human artifact "
+                        "taxonomy: helpful vs nuisance vs forensic "
+                        "(no authorship verdict, secrets redacted)")
+    ab.add_argument("--snapshot", default=None, help="github snapshot JSON, offline")
+    ab.add_argument("--path", default=None, help="local directory to scan (bounded)")
+    ab.add_argument("--json", action="store_true")
     args = p.parse_args(argv)
 
     try:
@@ -269,84 +340,53 @@ def main(argv=None):
             return 0
         if args.cmd == "github":
             return _cmd_github(args, p)
-        if args.cmd == "breadcrumbs":
-            arts = []
-            try:
-                if args.snapshot:
-                    from pathlib import Path as _P
-                    snap = _P(args.snapshot)
-                    if snap.stat().st_size > SNAPSHOT_MAX_BYTES:
-                        print(f"error: snapshot exceeds {SNAPSHOT_MAX_BYTES} "
-                              "byte offline size bound", file=sys.stderr)
-                        return 2
-                    with open(snap, "rb") as fh:
-                        raw = fh.read(SNAPSHOT_MAX_BYTES + 1)
-                    if len(raw) > SNAPSHOT_MAX_BYTES:
-                        print("error: snapshot exceeds size bound",
-                              file=sys.stderr)
-                        return 2
-                    arts += artifacts_from_snapshot(
-                        json.loads(raw.decode("utf-8")))
-                if args.path:
-                    import os as _os
-                    from pathlib import Path as _P
-                    root = _P(args.path).resolve()
-                    if not root.is_dir():
-                        print(f"error: --path {args.path!r} is not a directory",
-                              file=sys.stderr)
-                        return 2
-                    suffixes = {".py", ".js", ".md", ".txt", ".json",
-                                ".toml", ".yml", ".yaml", ".html",
-                                ".css", ".sh", ".c", ".h"}
-                    visited = 0
-                    for dirpath, dirnames, filenames in _os.walk(
-                            root, followlinks=False):
-                        # Bounded traversal: never materialize/sort a
-                        # whole tree; prune symlinked dirs outright.
-                        dirnames[:] = sorted(
-                            d for d in dirnames
-                            if not (_P(dirpath) / d).is_symlink())[:500]
-                        for name in sorted(filenames):
-                            visited += 1
-                            if visited > 5000 or len(arts) >= 5000:
-                                break
-                            f = _P(dirpath) / name
-                            if f.suffix.lower() not in suffixes:
-                                continue
-                            try:
-                                resolved = f.resolve()
-                                if not resolved.is_relative_to(root):
-                                    continue  # symlink escape: contained
-                                if not resolved.is_file():
-                                    continue
-                                with open(resolved, "rb") as fh:
-                                    data = fh.read(200_001)
-                                if len(data) > 200_000:
-                                    continue
-                                arts.append({
-                                    "repo": root.name, "kind": "file",
-                                    "location": str(
-                                        resolved.relative_to(root)),
-                                    "text": data.decode(
-                                        "utf-8", errors="ignore")})
-                            except OSError:
-                                continue
-                        if visited > 5000 or len(arts) >= 5000:
-                            break
-            except (OSError, ValueError) as exc:
-                print(f"error: {getattr(exc, 'strerror', None) or exc}",
-                      file=sys.stderr)
+        if args.cmd in ("breadcrumbs", "ai-breadcrumbs"):
+            arts, error = _collect_artifacts(args.snapshot, args.path)
+            if error:
+                print(f"error: {error}", file=sys.stderr)
                 return 2
             if not arts:
-                p.error("breadcrumbs needs --snapshot and/or --path with artifacts")
-            report = analyze_breadcrumbs(arts)
+                p.error(f"{args.cmd} needs --snapshot and/or "
+                        "--path with artifacts")
+            if args.cmd == "breadcrumbs":
+                report = analyze_breadcrumbs(arts)
+                if args.json:
+                    print(_strict_json(report))
+                else:
+                    print(report["guardrail"])
+                    print(f"artifacts={report['artifacts_scanned']} findings={len(report['findings'])} counts={report['counts_by_type']}")
+                    for f in report["findings"][:100]:
+                        print(f"[{f['id']}] {f['type']} {f['repo']} {f['location']}:{f['line']} hash={f['value_sha256_prefix']} (redacted)")
+                return 0
+            report = analyze_ai_breadcrumbs(arts)
             if args.json:
                 print(_strict_json(report))
             else:
                 print(report["guardrail"])
-                print(f"artifacts={report['artifacts_scanned']} findings={len(report['findings'])} counts={report['counts_by_type']}")
+                print(f"artifacts={report['artifacts_scanned']} "
+                      f"findings={len(report['findings'])} "
+                      f"categories={report['counts_by_category']} "
+                      f"taxonomy={report['counts_by_taxonomy_class']} "
+                      f"dangerous={report['dangerous_count']} "
+                      f"helpful_boost={report['helpful_boost_count']}")
+                print("nuisance_score distribution (separate): "
+                      f"{report['nuisance_score_distribution']}")
+                print("forensic_value distribution (separate): "
+                      f"{report['forensic_value_distribution']}")
                 for f in report["findings"][:100]:
-                    print(f"[{f['id']}] {f['type']} {f['repo']} {f['location']}:{f['line']} hash={f['value_sha256_prefix']} (redacted)")
+                    print(f"{f['category']}/{f['taxonomy_class']} "
+                          f"{f['pattern_type']} {f['location']} "
+                          f"freq={f['frequency']} "
+                          f"nuisance={f['nuisance_score']} "
+                          f"forensic={f['forensic_value']} "
+                          f"risk={f['risk_severity']} "
+                          f"reliability={f['reliability_rating']['tier']} "
+                          f"[{f['evidence_label']}]")
+                print("Recommendations (good breadcrumbs, intentional):")
+                for r in report["recommendations"]:
+                    mark = "present" if r["present_in_scan"] else "absent"
+                    print(f"  [{mark}] {r['recommendation']}: "
+                          f"{r['detail']}")
             return 0
     except (ValueError, RecursionError) as exc:
         # Belt and braces: ingest/analyze record deep nesting and

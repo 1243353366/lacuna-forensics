@@ -67,6 +67,7 @@ PYTHONPATH=src python3 -m lacuna evaluate   # synthetic evaluation
 PYTHONPATH=src python3 -m lacuna github <username>          # any public author
 PYTHONPATH=src python3 -m lacuna github --repo owner/name   # any public repo
 PYTHONPATH=src python3 -m lacuna github --snapshot snap.json  # offline, zero network
+PYTHONPATH=src python3 -m lacuna ai-breadcrumbs --path ./some-repo  # helpful/nuisance/forensic + taxonomy
 PYTHONPATH=src python3 -m lacuna generate --out ghost.jsonl --truth ghost.truth.json
 PYTHONPATH=src python3 -m lacuna analyze ghost.jsonl --heartbeat 60 --skew api=17 --skew db=50 \
   --explainable-window 1700000000:1700003600:retention-rotation
@@ -142,6 +143,18 @@ is shallow (descriptions only); owner/repo adds commits + README. CLI:
 `lacuna breadcrumbs --snapshot snap.json | --path ./repo`.
 Details: `docs/breadcrumbs.md`.
 
+AI/human artifact taxonomy (`lacuna ai-breadcrumbs --path/--snapshot`):
+helpful vs nuisance vs forensic artifacts across accidental-disclosure /
+behavioral / deliberate-provenance / personality classes, each with a
+labelled reliability rating, dangerous artifacts flagged with risk
+severity (values redacted), establishes vs suggests kept separate,
+nuisance/forensic/maintenance values never collapsed, stylistic
+evidence never promoted to provenance, and recommendations for
+deliberate provenance records. Personality != identity, pattern !=
+proof: no authorship verdict, no detector score. Python/CLI only —
+web parity not implemented. Details and baseline method:
+`docs/ai-breadcrumbs.md`.
+
 Worked example on a real public account — a 29-repo alphabetical
 bulk touch, hypothesis tested component by component:
 `docs/case-study-nov3.md`.
@@ -155,6 +168,7 @@ src/lacuna/synthetic.py  Ghost in the Logs generator + separate ground truth
 src/lacuna/evaluate.py   synthetic evaluation, method published with numbers
 src/lacuna/github.py     public GitHub archaeology + counts-only learning
 src/lacuna/breadcrumbs.py accidental-breadcrumb patterns, redacted
+src/lacuna/ai_breadcrumbs.py AI/human artifact taxonomy, no authorship verdict
 index.html + web/        GitHub Pages UI (public API, client-side)
 src/lacuna/cli.py        demo | analyze | generate | evaluate | github
 tests/                   unit + adversarial (malformed, tamper, extreme skew,
@@ -164,6 +178,7 @@ docs/epistemology.md     the four labels and the rules
 docs/threat-model.md     limits, adversarial inputs, misuse risk
 docs/validation.md       validation matrix (125-method taxonomy, relevant subset)
 docs/github-archaeology.md  public-only collection, self-learning, guardrails
+docs/ai-breadcrumbs.md      artifact taxonomy, baseline method, limits
 docs/case-study-nov3.md  real-account bulk-touch case study, labelled claims
 ```
 

@@ -249,3 +249,27 @@ page (occasional manual WAVE/axe instead — still UNTESTED until
 actually run), defer mutmut/Hypothesis (hand-rolled fuzz +
 per-defect regression already; revisit if engine logic grows).
 Each addition is a supply-chain cost that must earn its place.
+
+## AI breadcrumb + Human Artifact Taxonomy pass (2026-12-11)
+
+`src/lacuna/ai_breadcrumbs.py` + `lacuna ai-breadcrumbs --path/--snapshot`
++ `docs/ai-breadcrumbs.md`. Categories helpful/nuisance/forensic;
+taxonomy classes accidental_disclosure / behavioral /
+deliberate_provenance / personality with labelled reliability ratings
+(interpretation, not authorship). Dangerous artifacts flagged with
+risk severity, values redacted only. Establishes vs suggests,
+security/privacy risk vs maintenance/provenance value, and
+nuisance/forensic scores are separate fields, never collapsed.
+Personality != identity, pattern != proof; no authorship verdict or
+detector score in output (pinned by tests). Recommendations for
+deliberate provenance records in every report.
+
+| Method | Status | Evidence |
+|---|---|---|
+| Unit + adversarial (ai-breadcrumbs) | PASS | 16 new tests: all 25 patterns, schema fields, taxonomy/reliability, dangerous redaction+severity incl. metadata (secret/AKIA/home-path/bearer/internal host absent from JSON), personality-not-identity, helpful boost, establishes-vs-suggests, recommendations present/absent, stylistic never promoted (with/without corroboration), no authorship/detector/combined-score keys, malformed + huge bounded (6,000 artifacts capped 5,000, 2MB text truncated, findings capped), baseline comparison descriptive-only, CLI path/snapshot/symlink containment. Metadata-only secret regression (location/artifact_id/corroboration) + AWS/JWT patterns added after review. Full suite 100 Python + 5 JS pass |
+| Web parity | PARTIAL | Not implemented: browser analyzer covers accidental breadcrumbs only; AI/taxonomy is Python/CLI only. Stated in README + docs/ai-breadcrumbs.md |
+| Calibration (AI 86-100) | UNTESTED | No labelled real-world baseline run; thresholds are disclosed heuristics, not tuned. Method doc requires provenance-labelled/synthetic-labelled samples only, never classifier predictions as ground truth. Self-scan of this repo (28 artifacts, 109 findings incl. docs-about-patterns false positives) is an illustration, not calibration |
+| False positive/negative rates | UNTESTED | Unknown for every pattern; verbose human code is the expected false-positive class. No rate claimed |
+| Performance | PARTIAL | Trigger-gated whole-text regex + aggregated counting after profiling (per-match loop and ungated secret scans removed); 16-test file ~2.5s dominated by the 5,000-artifact bound test, self-scan ~1.6s. No committed benchmark; trigger-dense corpora at the 20M-char cap will be slower |
+| Lint / type checking / SAST / secret scanner | UNTESTED | Ruff/mypy/Semgrep/Gitleaks unavailable here, not installed (supply-chain cost); compileall + grep-level checks only, as above |
+| Independent adversarial review | UNTESTED | Builder-authored pass; separate reviewer has not reviewed this module. Not claimed |

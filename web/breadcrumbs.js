@@ -9,9 +9,11 @@ export const COMPETING = [
   "deliberate rat-out: pointer intended to expose associates",
 ];
 export const PATTERNS = [
-  ["secret_assignment", /\b(password|passwd|api[_-]?key|secret|token|private[_-]?key)\b\s*[:=]\s*['"]([^'"]{3,})['"]/gi, 2, "secret-like assignment (value redacted)"],
-  ["secret_assignment_unquoted", /\b(password|passwd|api[_-]?key|secret|token|private[_-]?key)\b\s*[:=]\s*([A-Za-z0-9][A-Za-z0-9._~+/=-]{2,})/gi, 2, "unquoted secret-like assignment (value redacted)"],
+  ["secret_assignment", /\b(?:[\w-]*?(?:password|passwd|api[_-]?key|secret|token|private[_-]?key)[\w-]*)\s*[:=]\s*['"]([^'"]{3,})['"]/gi, 1, "secret-like assignment (value redacted)"],
+  ["secret_assignment_unquoted", /\b(?:[\w-]*?(?:password|passwd|api[_-]?key|secret|token|private[_-]?key)[\w-]*)\s*[:=]\s*([A-Za-z0-9][A-Za-z0-9._~+/=-]{2,})/gi, 1, "unquoted secret-like assignment (value redacted)"],
   ["bearer_token", /\b(?:Authorization\b\s*[:=]?\s*)?Bearer\s+([A-Za-z0-9][A-Za-z0-9._~+/=-]{7,})/gi, 1, "bearer token (value redacted)"],
+  ["aws_access_key_id", /\b((?:AKIA|ASIA|ABIA|ACCA)[0-9A-Z]{16})\b/g, 1, "AWS access key id (value redacted)"],
+  ["jwt_token", /\b(eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})\b/g, 1, "JWT-shaped token (value redacted)"],
   ["todo_secret", /\b(TODO|FIXME|XXX|HACK)\b[^\n]{0,80}?\b(password|secret|token|credential|key)\b/gi, 0, "TODO/FIXME near secret vocabulary"],
   ["build_path_username", /(?:[A-Z]:\\Users\\|\/home\/|\/Users\/)([A-Za-z0-9._-]{2,})[/\\]/gi, 1, "build/home path containing a username (redacted)"],
   ["internal_hostname", /\b([a-z0-9][a-z0-9-]*\.(?:internal|local|corp|lan|intranet))\b/gi, 1, "internal-looking hostname (redacted)"],
@@ -52,6 +54,12 @@ function redactMetadata(value, limit, secrets) {
     rx.lastIndex = 0;
     out = out.replace(rx, `[redacted:${type}]`);
   }
+  // Bare credential-shaped tokens (mixed letters+digits, >=8) in
+  // metadata match no assignment pattern; scrub them too, matching
+  // Python _scrub_credential_tokens. Over-redacts some ordinary
+  // names; accepted cost of metadata never becoming the leak.
+  out = out.replace(/[A-Za-z0-9][A-Za-z0-9_-]{7,}/g, tok =>
+    /[0-9]/.test(tok) && /[A-Za-z]/.test(tok) ? "[redacted]" : tok);
   return out.slice(0, limit);
 }
 export async function analyzeBreadcrumbs(artifacts) {
