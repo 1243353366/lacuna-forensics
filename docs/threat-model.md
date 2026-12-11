@@ -89,3 +89,12 @@ a different, worse tool.
 - Misuse risk is attribution insinuation from stray comments;
   guardrails (ordinary-first competing explanations incl. joke/
   fixture/false-flag, verdict null, no attribution verdict) apply.
+
+## Leak surface (all layers)
+What connections/visits/probes disclose — temporal, implementation,
+infrastructure, behavioral, accidental — and the six attribution
+levels (connection / device / provider / infrastructure / operator /
+person) that must never be collapsed: `docs/leak-taxonomy.md`.
+Analyzer bound restated there: request-side signals sent to our own
+endpoint or supplied/public records only, no fingerprinting visitors
+beyond disclosed, no active probing.

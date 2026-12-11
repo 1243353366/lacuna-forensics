@@ -180,6 +180,7 @@ docs/validation.md       validation matrix (125-method taxonomy, relevant subset
 docs/github-archaeology.md  public-only collection, self-learning, guardrails
 docs/ai-breadcrumbs.md      artifact taxonomy, baseline method, limits
 docs/case-study-nov3.md  real-account bulk-touch case study, labelled claims
+docs/leak-taxonomy.md    all-layers leaks, attribution levels, analyzer bounds
 ```
 
 ## Honest limits
