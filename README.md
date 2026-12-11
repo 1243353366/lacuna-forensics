@@ -1,0 +1,144 @@
+# Lacuna
+
+**Forensics of absence.** A forensic engine for incomplete, contradictory,
+potentially manipulated evidence — leaked by accident, honest on purpose.
+
+Most tools search logs for what is there. Lacuna investigates what
+*isn't*: missing sequence numbers, silent heartbeats, systems that disagree
+about the same event. Then it does
+the uncomfortable part — it attacks its own conclusions, lists ordinary
+explanations first, and refuses to issue a verdict.
+
+Knowing the difference between **suspicious**, **explainable**, and
+**provable** is the whole product.
+
+## What it does
+
+- **Absence detection** — sequence gaps and heartbeat gaps, but only
+  where a record was due. No expectation, no inference. An absence is
+  labelled explainable iff a supplied retention/rotation/downtime
+  window overlaps the open interval between its bounding records (the
+  period the missing records were due); a window covering only the
+  next record does not explain the missing middle. Leading/trailing
+  absence (before the first or after the last observed record) is
+  undetectable and is never inferred. Huge gaps are reported as exact
+  count + range with a capped listing, never expanded.
+- **Contradiction detection** — same event, conflicting state/kind across
+  systems; claimed order that is impossible even allowing stated
+  clock-skew bounds; duplicate sequence numbers with different contents.
+  A single source reporting sequential states (started -> finished) is
+  a lifecycle progression, labelled `plausible_explanation`, not an
+  established contradiction.
+- **Interval timeline** — every timestamp becomes an interval under a
+  per-source skew bound. No fake exact cross-source order: timeline
+  list order is a display sort, not established event order (the report
+  says so); order is established only where intervals are disjoint
+  (`definitely_before`).
+- **Provenance hash chain** — evidence and transformations chained with
+  SHA-256 over the full record body. Tamper-evident for what was
+  supplied, including truncation/extra entries when verified against
+  the records or the head/entry-count recorded at creation (without
+  that anchor, truncation is undetectable and verification says so).
+  A hash of a lie is a well-preserved lie; the chain proves handling,
+  not truth.
+- **Epistemology labels** — every conclusion is `directly_present`,
+  `logically_established`, `plausible_explanation`, or
+  `insufficient_or_contradictory`, with qualitative confidence tiers,
+  competing explanations (ordinary first), and what would falsify it.
+- **Adversarial self-attack** — a pass that attacks each conclusion and
+  really downgrades weak `plausible_explanation` conclusions to
+  `insufficient_or_contradictory`, preserving the original label.
+
+## Guardrails
+
+- No verdicts. `verdict` is always `null`.
+- No guilt, no intent, no lie detection, no credibility score.
+- No invented probabilities. Numbers only where measured, with method.
+- Malformed input is recorded, never silently dropped.
+
+## Quickstart
+
+Stdlib-only Python 3.10+. No dependencies, because evidence tools should
+not phone home to a package registry.
+
+```bash
+PYTHONPATH=src python3 -m lacuna demo       # Ghost in the Logs
+PYTHONPATH=src python3 -m lacuna evaluate   # synthetic evaluation
+PYTHONPATH=src python3 -m lacuna generate --out ghost.jsonl --truth ghost.truth.json
+PYTHONPATH=src python3 -m lacuna analyze ghost.jsonl --heartbeat 60 --skew api=17 --skew db=50 \
+  --explainable-window 1700000000:1700003600:retention-rotation
+PYTHONPATH=src python3 -m unittest discover -s tests -v
+```
+
+Library:
+
+```python
+from lacuna import analyze, ingest_lines
+records, errors = ingest_lines(open("logs.jsonl"))
+report = analyze(records, errors, skew={"api": 17}, heartbeat_interval=60,
+                 explainable_windows=[{"start": 0, "end": 3600,
+                                       "reason": "retention rotation"}])
+```
+
+Record format (JSONL): `source`, `seq`, `ts` (epoch or ISO-8601),
+optional `event_id`, `kind`, `state`, `after` (claimed predecessor event).
+`seq` must be an int or integral float (3.0 -> 3; 3.5 is unusable and
+recorded). Naive ISO-8601 timestamps (no offset) are assumed UTC — a
+disclosed assumption; supply an offset if the source was not UTC.
+Adversarial field types are validated/coerced at ingest, recorded as
+errors, and never crash analysis. Output is strict JSON (no NaN).
+
+## Ghost in the Logs (synthetic demo)
+
+Three systems (api, db, monitor), heartbeats, transactions, planted
+sequence gaps, a heartbeat gap, state contradictions, clock skew, a
+manipulated duplicate, and one explainable retention gap. Ground truth
+is generated separately from the evidence.
+
+### Evaluation — honest numbers, synthetic only
+
+20 seeds, analyzer given skew bounds and the explainable window:
+
+| Detection | Precision | Recall |
+|---|---|---|
+| Unexplained sequence gaps (per missing record) | 1.000 (140 TP, 0 FP) | 1.000 (0 FN) |
+| State contradictions | 1.000 (40 TP, 0 FP) | 0.667 (20 FN) |
+| Explainable-gap records flagged suspicious | 0 | — |
+
+Method honesty: the gap score counts heartbeat deletions as true
+positives (they also create sequence gaps). Not scored: heartbeat-gap,
+duplicate-seq, and order-contradiction detection. The contradiction
+misses are structural in the generator: flipped records whose
+counterpart comparison is unavailable in the supplied evidence cannot
+be detected — a contradiction you cannot see is not one you may claim.
+Synthetic performance is not real-world validation.
+
+## Architecture
+
+```
+src/lacuna/engine.py     ingest, interval timeline, absence, contradiction,
+                         provenance chain, epistemology, self-attack
+src/lacuna/synthetic.py  Ghost in the Logs generator + separate ground truth
+src/lacuna/evaluate.py   synthetic evaluation, method published with numbers
+src/lacuna/cli.py        demo | analyze | generate | evaluate
+tests/                   unit + adversarial (malformed, tamper, extreme skew,
+                         explainable absence must not overclaim)
+docs/research.md         verified sources, what each supports, limits
+docs/epistemology.md     the four labels and the rules
+docs/threat-model.md     limits, adversarial inputs, misuse risk
+docs/validation.md       validation matrix (125-method taxonomy, relevant subset)
+```
+
+## Honest limits
+
+- Leading/trailing absence is undetectable: records missing before the
+  first or after the last observed sequence number/heartbeat leave no
+  bounding gap.
+- Cannot distinguish deletion from rotation without external records.
+- Intervals are only as honest as the skew bounds supplied.
+- Hash chain proves handling after supply, not original truth.
+  RFC 3161 timestamping is the upgrade path.
+- Research basis and its limits: `docs/research.md`.
+
+Experimental. Cutting edge in the sense that the edge is where the
+evidence stops. It was not supposed to be public; it is anyway.

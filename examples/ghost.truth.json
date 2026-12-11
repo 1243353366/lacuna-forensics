@@ -1,0 +1,56 @@
+{
+  "seed": 7,
+  "skew_applied_s": {
+    "api": 12,
+    "db": -45,
+    "monitor": 3
+  },
+  "sequence_gaps": [
+    {
+      "source": "api",
+      "missing_seq": [
+        52,
+        53,
+        54
+      ]
+    }
+  ],
+  "heartbeat_gaps": [
+    {
+      "source": "monitor",
+      "missing_seq": [
+        11,
+        12,
+        13,
+        14
+      ]
+    }
+  ],
+  "state_contradictions": [
+    "tx-22",
+    "tx-23",
+    "tx-24"
+  ],
+  "explainable_gaps": [
+    {
+      "source": "db",
+      "missing_seq": [
+        37,
+        38
+      ]
+    }
+  ],
+  "manipulated_duplicates": [
+    {
+      "source": "api",
+      "seq": 32
+    }
+  ],
+  "explainable_windows": [
+    {
+      "start": 1700000002,
+      "end": 1700000272,
+      "reason": "retention rotation (synthetic)"
+    }
+  ]
+}

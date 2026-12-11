@@ -1,0 +1,205 @@
+{"source": "db", "seq": 68, "ts": 1700001052, "kind": "transaction", "event_id": "tx-36", "state": "committed", "after": "tx-35"}
+{"source": "monitor", "seq": 27, "ts": 1700001563, "kind": "heartbeat"}
+{"source": "api", "seq": 72, "ts": 1700001227, "kind": "transaction", "event_id": "tx-40", "state": "rolled_back"}
+{"source": "monitor", "seq": 9, "ts": 1700000483, "kind": "heartbeat"}
+{"source": "db", "seq": 74, "ts": 1700001232, "kind": "transaction", "event_id": "tx-42", "state": "rolled_back", "after": "tx-41"}
+{"source": "api", "seq": 15, "ts": 1700000852, "kind": "heartbeat"}
+{"source": "db", "seq": 33, "ts": 1700000002, "kind": "transaction", "event_id": "tx-1", "state": "committed", "after": "tx-0"}
+{"source": "api", "seq": 20, "ts": 1700001152, "kind": "heartbeat"}
+{"source": "db", "seq": 6, "ts": 1700000255, "kind": "heartbeat"}
+{"source": "api", "seq": 77, "ts": 1700001377, "kind": "transaction", "event_id": "tx-45", "state": "committed"}
+{"source": "db", "seq": 56, "ts": 1700000692, "kind": "transaction", "event_id": "tx-24", "state": "rolled_back", "after": "tx-23"}
+{"source": "api", "seq": 78, "ts": 1700001407, "kind": "transaction", "event_id": "tx-46", "state": "committed"}
+{"source": "api", "seq": 30, "ts": 1700001752, "kind": "heartbeat"}
+{"source": "api", "seq": 1, "ts": 1700000012, "kind": "heartbeat"}
+{"source": "monitor", "seq": 6, "ts": 1700000303, "kind": "heartbeat"}
+{"source": "db", "seq": 62, "ts": 1700000872, "kind": "transaction", "event_id": "tx-30", "state": "committed", "after": "tx-29"}
+{"source": "db", "seq": 88, "ts": 1700001652, "kind": "transaction", "event_id": "tx-56", "state": "committed", "after": "tx-55"}
+{"source": "db", "seq": 83, "ts": 1700001502, "kind": "transaction", "event_id": "tx-51", "state": "rolled_back", "after": "tx-50"}
+{"source": "api", "seq": 2, "ts": 1700000072, "kind": "heartbeat"}
+{"source": "monitor", "seq": 24, "ts": 1700001383, "kind": "heartbeat"}
+{"source": "db", "seq": 20, "ts": 1700001095, "kind": "heartbeat"}
+{"source": "api", "seq": 88, "ts": 1700001707, "kind": "transaction", "event_id": "tx-56", "state": "committed"}
+{"source": "api", "seq": 39, "ts": 1700000237, "kind": "transaction", "event_id": "tx-7", "state": "committed"}
+{"source": "db", "seq": 19, "ts": 1700001035, "kind": "heartbeat"}
+{"source": "api", "seq": 82, "ts": 1700001527, "kind": "transaction", "event_id": "tx-50", "state": "committed"}
+{"source": "db", "seq": 41, "ts": 1700000242, "kind": "transaction", "event_id": "tx-9", "state": "committed", "after": "tx-8"}
+{"source": "db", "seq": 29, "ts": 1700001635, "kind": "heartbeat"}
+{"source": "monitor", "seq": 30, "ts": 1700001743, "kind": "heartbeat"}
+{"source": "db", "seq": 26, "ts": 1700001455, "kind": "heartbeat"}
+{"source": "api", "seq": 38, "ts": 1700000207, "kind": "transaction", "event_id": "tx-6", "state": "committed"}
+{"source": "db", "seq": 23, "ts": 1700001275, "kind": "heartbeat"}
+{"source": "db", "seq": 89, "ts": 1700001682, "kind": "transaction", "event_id": "tx-57", "state": "rolled_back", "after": "tx-56"}
+{"source": "api", "seq": 29, "ts": 1700001692, "kind": "heartbeat"}
+{"source": "api", "seq": 12, "ts": 1700000672, "kind": "heartbeat"}
+{"source": "api", "seq": 79, "ts": 1700001437, "kind": "transaction", "event_id": "tx-47", "state": "committed"}
+{"source": "db", "seq": 53, "ts": 1700000602, "kind": "transaction", "event_id": "tx-21", "state": "rolled_back", "after": "tx-20"}
+{"source": "monitor", "seq": 4, "ts": 1700000183, "kind": "heartbeat"}
+{"source": "db", "seq": 48, "ts": 1700000452, "kind": "transaction", "event_id": "tx-16", "state": "rolled_back", "after": "tx-15"}
+{"source": "db", "seq": 47, "ts": 1700000422, "kind": "transaction", "event_id": "tx-15", "state": "committed", "after": "tx-14"}
+{"source": "api", "seq": 57, "ts": 1700000777, "kind": "transaction", "event_id": "tx-25", "state": "committed"}
+{"source": "api", "seq": 65, "ts": 1700001017, "kind": "transaction", "event_id": "tx-33", "state": "committed"}
+{"source": "monitor", "seq": 26, "ts": 1700001503, "kind": "heartbeat"}
+{"source": "api", "seq": 43, "ts": 1700000357, "kind": "transaction", "event_id": "tx-11", "state": "rolled_back"}
+{"source": "api", "seq": 81, "ts": 1700001497, "kind": "transaction", "event_id": "tx-49", "state": "committed"}
+{"source": "db", "seq": 64, "ts": 1700000932, "kind": "transaction", "event_id": "tx-32", "state": "committed", "after": "tx-31"}
+{"source": "db", "seq": 9, "ts": 1700000435, "kind": "heartbeat"}
+{"source": "api", "seq": 41, "ts": 1700000297, "kind": "transaction", "event_id": "tx-9", "state": "committed"}
+{"source": "db", "seq": 81, "ts": 1700001442, "kind": "transaction", "event_id": "tx-49", "state": "committed", "after": "tx-48"}
+{"source": "api", "seq": 87, "ts": 1700001677, "kind": "transaction", "event_id": "tx-55", "state": "committed"}
+{"source": "api", "seq": 86, "ts": 1700001647, "kind": "transaction", "event_id": "tx-54", "state": "committed"}
+{"source": "monitor", "seq": 18, "ts": 1700001023, "kind": "heartbeat"}
+{"source": "db", "seq": 69, "ts": 1700001082, "kind": "transaction", "event_id": "tx-37", "state": "committed", "after": "tx-36"}
+{"source": "db", "seq": 21, "ts": 1700001155, "kind": "heartbeat"}
+{"source": "db", "seq": 80, "ts": 1700001412, "kind": "transaction", "event_id": "tx-48", "state": "committed", "after": "tx-47"}
+{"source": "monitor", "seq": 10, "ts": 1700000543, "kind": "heartbeat"}
+{"source": "db", "seq": 55, "ts": 1700000662, "kind": "transaction", "event_id": "tx-23", "state": "rolled_back", "after": "tx-22"}
+{"source": "api", "seq": 46, "ts": 1700000447, "kind": "transaction", "event_id": "tx-14", "state": "committed"}
+{"source": "api", "seq": 5, "ts": 1700000252, "kind": "heartbeat"}
+{"source": "monitor", "seq": 19, "ts": 1700001083, "kind": "heartbeat"}
+{"source": "db", "seq": 11, "ts": 1700000555, "kind": "heartbeat"}
+{"source": "api", "seq": 73, "ts": 1700001257, "kind": "transaction", "event_id": "tx-41", "state": "committed"}
+{"source": "api", "seq": 31, "ts": 1700001812, "kind": "heartbeat"}
+{"source": "db", "seq": 30, "ts": 1700001695, "kind": "heartbeat"}
+{"source": "db", "seq": 4, "ts": 1700000135, "kind": "heartbeat"}
+{"source": "api", "seq": 91, "ts": 1700001797, "kind": "transaction", "event_id": "tx-59", "state": "committed"}
+{"source": "api", "seq": 42, "ts": 1700000327, "kind": "transaction", "event_id": "tx-10", "state": "committed"}
+{"source": "db", "seq": 72, "ts": 1700001172, "kind": "transaction", "event_id": "tx-40", "state": "rolled_back", "after": "tx-39"}
+{"source": "db", "seq": 25, "ts": 1700001395, "kind": "heartbeat"}
+{"source": "api", "seq": 21, "ts": 1700001212, "kind": "heartbeat"}
+{"source": "api", "seq": 49, "ts": 1700000537, "kind": "transaction", "event_id": "tx-17", "state": "committed"}
+{"source": "monitor", "seq": 15, "ts": 1700000843, "kind": "heartbeat"}
+{"source": "monitor", "seq": 25, "ts": 1700001443, "kind": "heartbeat"}
+{"source": "api", "seq": 48, "ts": 1700000507, "kind": "transaction", "event_id": "tx-16", "state": "rolled_back"}
+{"source": "api", "seq": 56, "ts": 1700000747, "kind": "transaction", "event_id": "tx-24", "state": "committed"}
+{"source": "api", "seq": 7, "ts": 1700000372, "kind": "heartbeat"}
+{"source": "api", "seq": 40, "ts": 1700000267, "kind": "transaction", "event_id": "tx-8", "state": "committed"}
+{"source": "db", "seq": 59, "ts": 1700000782, "kind": "transaction", "event_id": "tx-27", "state": "rolled_back", "after": "tx-26"}
+{"source": "api", "seq": 45, "ts": 1700000417, "kind": "transaction", "event_id": "tx-13", "state": "committed"}
+{"source": "api", "seq": 60, "ts": 1700000867, "kind": "transaction", "event_id": "tx-28", "state": "committed"}
+{"source": "db", "seq": 35, "ts": 1700000062, "kind": "transaction", "event_id": "tx-3", "state": "committed", "after": "tx-2"}
+{"source": "monitor", "seq": 21, "ts": 1700001203, "kind": "heartbeat"}
+{"source": "db", "seq": 73, "ts": 1700001202, "kind": "transaction", "event_id": "tx-41", "state": "committed", "after": "tx-40"}
+{"source": "api", "seq": 71, "ts": 1700001197, "kind": "transaction", "event_id": "tx-39", "state": "rolled_back"}
+{"source": "db", "seq": 3, "ts": 1700000075, "kind": "heartbeat"}
+{"source": "api", "seq": 25, "ts": 1700001452, "kind": "heartbeat"}
+{"source": "db", "seq": 31, "ts": 1700001755, "kind": "heartbeat"}
+{"source": "api", "seq": 68, "ts": 1700001107, "kind": "transaction", "event_id": "tx-36", "state": "committed"}
+{"source": "db", "seq": 1, "ts": 1699999955, "kind": "heartbeat"}
+{"source": "db", "seq": 18, "ts": 1700000975, "kind": "heartbeat"}
+{"source": "db", "seq": 67, "ts": 1700001022, "kind": "transaction", "event_id": "tx-35", "state": "committed", "after": "tx-34"}
+{"source": "db", "seq": 13, "ts": 1700000675, "kind": "heartbeat"}
+{"source": "db", "seq": 82, "ts": 1700001472, "kind": "transaction", "event_id": "tx-50", "state": "committed", "after": "tx-49"}
+{"source": "db", "seq": 36, "ts": 1700000092, "kind": "transaction", "event_id": "tx-4", "state": "committed", "after": "tx-3"}
+{"source": "db", "seq": 79, "ts": 1700001382, "kind": "transaction", "event_id": "tx-47", "state": "committed", "after": "tx-46"}
+{"source": "db", "seq": 49, "ts": 1700000482, "kind": "transaction", "event_id": "tx-17", "state": "committed", "after": "tx-16"}
+{"source": "db", "seq": 40, "ts": 1700000212, "kind": "transaction", "event_id": "tx-8", "state": "committed", "after": "tx-7"}
+{"source": "api", "seq": 33, "ts": 1700000057, "kind": "transaction", "event_id": "tx-1", "state": "committed"}
+{"source": "db", "seq": 5, "ts": 1700000195, "kind": "heartbeat"}
+{"source": "db", "seq": 34, "ts": 1700000032, "kind": "transaction", "event_id": "tx-2", "state": "rolled_back", "after": "tx-1"}
+{"source": "api", "seq": 63, "ts": 1700000957, "kind": "transaction", "event_id": "tx-31", "state": "committed"}
+{"source": "db", "seq": 14, "ts": 1700000735, "kind": "heartbeat"}
+{"source": "db", "seq": 50, "ts": 1700000512, "kind": "transaction", "event_id": "tx-18", "state": "committed", "after": "tx-17"}
+{"source": "api", "seq": 34, "ts": 1700000087, "kind": "transaction", "event_id": "tx-2", "state": "rolled_back"}
+{"source": "db", "seq": 65, "ts": 1700000962, "kind": "transaction", "event_id": "tx-33", "state": "committed", "after": "tx-32"}
+{"source": "api", "seq": 8, "ts": 1700000432, "kind": "heartbeat"}
+{"source": "api", "seq": 74, "ts": 1700001287, "kind": "transaction", "event_id": "tx-42", "state": "rolled_back"}
+{"source": "monitor", "seq": 8, "ts": 1700000423, "kind": "heartbeat"}
+{"source": "db", "seq": 76, "ts": 1700001292, "kind": "transaction", "event_id": "tx-44", "state": "committed", "after": "tx-43"}
+{"source": "api", "seq": 76, "ts": 1700001347, "kind": "transaction", "event_id": "tx-44", "state": "committed"}
+{"source": "db", "seq": 90, "ts": 1700001712, "kind": "transaction", "event_id": "tx-58", "state": "committed", "after": "tx-57"}
+{"source": "monitor", "seq": 16, "ts": 1700000903, "kind": "heartbeat"}
+{"source": "api", "seq": 9, "ts": 1700000492, "kind": "heartbeat"}
+{"source": "api", "seq": 32, "ts": 1700000027, "kind": "transaction", "event_id": "tx-0", "state": "committed"}
+{"source": "db", "seq": 16, "ts": 1700000855, "kind": "heartbeat"}
+{"source": "api", "seq": 14, "ts": 1700000792, "kind": "heartbeat"}
+{"source": "db", "seq": 58, "ts": 1700000752, "kind": "transaction", "event_id": "tx-26", "state": "committed", "after": "tx-25"}
+{"source": "monitor", "seq": 28, "ts": 1700001623, "kind": "heartbeat"}
+{"source": "api", "seq": 10, "ts": 1700000552, "kind": "heartbeat"}
+{"source": "api", "seq": 64, "ts": 1700000987, "kind": "transaction", "event_id": "tx-32", "state": "committed"}
+{"source": "db", "seq": 87, "ts": 1700001622, "kind": "transaction", "event_id": "tx-55", "state": "committed", "after": "tx-54"}
+{"source": "api", "seq": 85, "ts": 1700001617, "kind": "transaction", "event_id": "tx-53", "state": "rolled_back"}
+{"source": "api", "seq": 28, "ts": 1700001632, "kind": "heartbeat"}
+{"source": "db", "seq": 44, "ts": 1700000332, "kind": "transaction", "event_id": "tx-12", "state": "rolled_back", "after": "tx-11"}
+{"source": "api", "seq": 70, "ts": 1700001167, "kind": "transaction", "event_id": "tx-38", "state": "committed"}
+{"source": "api", "seq": 55, "ts": 1700000717, "kind": "transaction", "event_id": "tx-23", "state": "committed"}
+{"source": "db", "seq": 46, "ts": 1700000392, "kind": "transaction", "event_id": "tx-14", "state": "committed", "after": "tx-13"}
+{"source": "db", "seq": 52, "ts": 1700000572, "kind": "transaction", "event_id": "tx-20", "state": "committed", "after": "tx-19"}
+{"source": "monitor", "seq": 31, "ts": 1700001803, "kind": "heartbeat"}
+{"source": "api", "seq": 6, "ts": 1700000312, "kind": "heartbeat"}
+{"source": "db", "seq": 32, "ts": 1699999972, "kind": "transaction", "event_id": "tx-0", "state": "committed"}
+{"source": "db", "seq": 84, "ts": 1700001532, "kind": "transaction", "event_id": "tx-52", "state": "committed", "after": "tx-51"}
+{"source": "api", "seq": 50, "ts": 1700000567, "kind": "transaction", "event_id": "tx-18", "state": "committed"}
+{"source": "api", "seq": 44, "ts": 1700000387, "kind": "transaction", "event_id": "tx-12", "state": "rolled_back"}
+{"source": "db", "seq": 70, "ts": 1700001112, "kind": "transaction", "event_id": "tx-38", "state": "committed", "after": "tx-37"}
+{"source": "monitor", "seq": 1, "ts": 1700000003, "kind": "heartbeat"}
+{"source": "db", "seq": 22, "ts": 1700001215, "kind": "heartbeat"}
+{"source": "monitor", "seq": 22, "ts": 1700001263, "kind": "heartbeat"}
+{"source": "db", "seq": 91, "ts": 1700001742, "kind": "transaction", "event_id": "tx-59", "state": "committed", "after": "tx-58"}
+{"source": "db", "seq": 8, "ts": 1700000375, "kind": "heartbeat"}
+{"source": "db", "seq": 39, "ts": 1700000182, "kind": "transaction", "event_id": "tx-7", "state": "committed", "after": "tx-6"}
+{"source": "api", "seq": 32, "ts": 1700000027, "kind": "transaction", "event_id": "tx-0-copy", "state": "rolled_back"}
+{"source": "db", "seq": 10, "ts": 1700000495, "kind": "heartbeat"}
+{"source": "api", "seq": 61, "ts": 1700000897, "kind": "transaction", "event_id": "tx-29", "state": "committed"}
+{"source": "db", "seq": 61, "ts": 1700000842, "kind": "transaction", "event_id": "tx-29", "state": "committed", "after": "tx-28"}
+{"source": "monitor", "seq": 17, "ts": 1700000963, "kind": "heartbeat"}
+{"source": "api", "seq": 23, "ts": 1700001332, "kind": "heartbeat"}
+{"source": "db", "seq": 24, "ts": 1700001335, "kind": "heartbeat"}
+{"source": "db", "seq": 66, "ts": 1700000992, "kind": "transaction", "event_id": "tx-34", "state": "committed", "after": "tx-33"}
+{"source": "db", "seq": 43, "ts": 1700000302, "kind": "transaction", "event_id": "tx-11", "state": "rolled_back", "after": "tx-10"}
+{"source": "api", "seq": 11, "ts": 1700000612, "kind": "heartbeat"}
+{"source": "db", "seq": 75, "ts": 1700001262, "kind": "transaction", "event_id": "tx-43", "state": "rolled_back", "after": "tx-42"}
+{"source": "api", "seq": 62, "ts": 1700000927, "kind": "transaction", "event_id": "tx-30", "state": "committed"}
+{"source": "db", "seq": 85, "ts": 1700001562, "kind": "transaction", "event_id": "tx-53", "state": "rolled_back", "after": "tx-52"}
+{"source": "db", "seq": 45, "ts": 1700000362, "kind": "transaction", "event_id": "tx-13", "state": "committed", "after": "tx-12"}
+{"source": "api", "seq": 37, "ts": 1700000177, "kind": "transaction", "event_id": "tx-5", "state": "committed"}
+{"source": "monitor", "seq": 29, "ts": 1700001683, "kind": "heartbeat"}
+{"source": "api", "seq": 16, "ts": 1700000912, "kind": "heartbeat"}
+{"source": "db", "seq": 17, "ts": 1700000915, "kind": "heartbeat"}
+{"source": "db", "seq": 51, "ts": 1700000542, "kind": "transaction", "event_id": "tx-19", "state": "committed", "after": "tx-18"}
+{"source": "db", "seq": 42, "ts": 1700000272, "kind": "transaction", "event_id": "tx-10", "state": "committed", "after": "tx-9"}
+{"source": "db", "seq": 54, "ts": 1700000632, "kind": "transaction", "event_id": "tx-22", "state": "rolled_back", "after": "tx-21"}
+{"source": "api", "seq": 47, "ts": 1700000477, "kind": "transaction", "event_id": "tx-15", "state": "committed"}
+{"source": "db", "seq": 86, "ts": 1700001592, "kind": "transaction", "event_id": "tx-54", "state": "committed", "after": "tx-53"}
+{"source": "db", "seq": 71, "ts": 1700001142, "kind": "transaction", "event_id": "tx-39", "state": "rolled_back", "after": "tx-38"}
+{"source": "monitor", "seq": 5, "ts": 1700000243, "kind": "heartbeat"}
+{"source": "api", "seq": 24, "ts": 1700001392, "kind": "heartbeat"}
+{"source": "monitor", "seq": 7, "ts": 1700000363, "kind": "heartbeat"}
+{"source": "api", "seq": 59, "ts": 1700000837, "kind": "transaction", "event_id": "tx-27", "state": "rolled_back"}
+{"source": "api", "seq": 67, "ts": 1700001077, "kind": "transaction", "event_id": "tx-35", "state": "committed"}
+{"source": "db", "seq": 2, "ts": 1700000015, "kind": "heartbeat"}
+{"source": "api", "seq": 58, "ts": 1700000807, "kind": "transaction", "event_id": "tx-26", "state": "committed"}
+{"source": "api", "seq": 90, "ts": 1700001767, "kind": "transaction", "event_id": "tx-58", "state": "committed"}
+{"source": "db", "seq": 63, "ts": 1700000902, "kind": "transaction", "event_id": "tx-31", "state": "committed", "after": "tx-30"}
+{"source": "db", "seq": 12, "ts": 1700000615, "kind": "heartbeat"}
+{"source": "api", "seq": 18, "ts": 1700001032, "kind": "heartbeat"}
+{"source": "api", "seq": 83, "ts": 1700001557, "kind": "transaction", "event_id": "tx-51", "state": "rolled_back"}
+{"source": "db", "seq": 77, "ts": 1700001322, "kind": "transaction", "event_id": "tx-45", "state": "committed", "after": "tx-44"}
+{"source": "api", "seq": 80, "ts": 1700001467, "kind": "transaction", "event_id": "tx-48", "state": "committed"}
+{"source": "db", "seq": 57, "ts": 1700000722, "kind": "transaction", "event_id": "tx-25", "state": "committed", "after": "tx-24"}
+{"source": "api", "seq": 84, "ts": 1700001587, "kind": "transaction", "event_id": "tx-52", "state": "committed"}
+{"source": "api", "seq": 35, "ts": 1700000117, "kind": "transaction", "event_id": "tx-3", "state": "committed"}
+{"source": "monitor", "seq": 3, "ts": 1700000123, "kind": "heartbeat"}
+{"source": "api", "seq": 26, "ts": 1700001512, "kind": "heartbeat"}
+{"source": "db", "seq": 28, "ts": 1700001575, "kind": "heartbeat"}
+{"source": "api", "seq": 19, "ts": 1700001092, "kind": "heartbeat"}
+{"source": "api", "seq": 51, "ts": 1700000597, "kind": "transaction", "event_id": "tx-19", "state": "committed"}
+{"source": "api", "seq": 4, "ts": 1700000192, "kind": "heartbeat"}
+{"source": "api", "seq": 3, "ts": 1700000132, "kind": "heartbeat"}
+{"source": "api", "seq": 66, "ts": 1700001047, "kind": "transaction", "event_id": "tx-34", "state": "committed"}
+{"source": "monitor", "seq": 23, "ts": 1700001323, "kind": "heartbeat"}
+{"source": "monitor", "seq": 20, "ts": 1700001143, "kind": "heartbeat"}
+{"source": "db", "seq": 78, "ts": 1700001352, "kind": "transaction", "event_id": "tx-46", "state": "committed", "after": "tx-45"}
+{"source": "db", "seq": 60, "ts": 1700000812, "kind": "transaction", "event_id": "tx-28", "state": "committed", "after": "tx-27"}
+{"source": "api", "seq": 27, "ts": 1700001572, "kind": "heartbeat"}
+{"source": "db", "seq": 15, "ts": 1700000795, "kind": "heartbeat"}
+{"source": "api", "seq": 13, "ts": 1700000732, "kind": "heartbeat"}
+{"source": "api", "seq": 75, "ts": 1700001317, "kind": "transaction", "event_id": "tx-43", "state": "rolled_back"}
+{"source": "api", "seq": 22, "ts": 1700001272, "kind": "heartbeat"}
+{"source": "api", "seq": 89, "ts": 1700001737, "kind": "transaction", "event_id": "tx-57", "state": "rolled_back"}
+{"source": "api", "seq": 36, "ts": 1700000147, "kind": "transaction", "event_id": "tx-4", "state": "committed"}
+{"source": "db", "seq": 27, "ts": 1700001515, "kind": "heartbeat"}
+{"source": "monitor", "seq": 2, "ts": 1700000063, "kind": "heartbeat"}
+{"source": "api", "seq": 17, "ts": 1700000972, "kind": "heartbeat"}
+{"source": "api", "seq": 69, "ts": 1700001137, "kind": "transaction", "event_id": "tx-37", "state": "committed"}
+{"source": "db", "seq": 7, "ts": 1700000315, "kind": "heartbeat"}
