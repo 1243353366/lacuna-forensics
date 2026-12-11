@@ -16,6 +16,7 @@ from .github import (GitHubClient, GitHubError, analyze_github_snapshot,
                      normalize_snapshot, save_learning_store,
                      update_learning_store)
 from .evaluate import evaluate
+from .breadcrumbs import analyze_breadcrumbs, artifacts_from_snapshot
 from .synthetic import HEARTBEAT, SKEW, generate
 
 
@@ -206,6 +207,11 @@ def main(argv=None):
                     help="JSON file of user-confirmed detector outcomes "
                          "{detector: {confirmed: n, refuted: n}}")
     gh.add_argument("--json", action="store_true")
+    bc = sub.add_parser("breadcrumbs", help="accidental-breadcrumb forensics "
+                        "on public artifacts (secrets redacted)")
+    bc.add_argument("--snapshot", default=None, help="github snapshot JSON, offline")
+    bc.add_argument("--path", default=None, help="local directory to scan (bounded)")
+    bc.add_argument("--json", action="store_true")
     args = p.parse_args(argv)
 
     try:
@@ -263,6 +269,85 @@ def main(argv=None):
             return 0
         if args.cmd == "github":
             return _cmd_github(args, p)
+        if args.cmd == "breadcrumbs":
+            arts = []
+            try:
+                if args.snapshot:
+                    from pathlib import Path as _P
+                    snap = _P(args.snapshot)
+                    if snap.stat().st_size > SNAPSHOT_MAX_BYTES:
+                        print(f"error: snapshot exceeds {SNAPSHOT_MAX_BYTES} "
+                              "byte offline size bound", file=sys.stderr)
+                        return 2
+                    with open(snap, "rb") as fh:
+                        raw = fh.read(SNAPSHOT_MAX_BYTES + 1)
+                    if len(raw) > SNAPSHOT_MAX_BYTES:
+                        print("error: snapshot exceeds size bound",
+                              file=sys.stderr)
+                        return 2
+                    arts += artifacts_from_snapshot(
+                        json.loads(raw.decode("utf-8")))
+                if args.path:
+                    import os as _os
+                    from pathlib import Path as _P
+                    root = _P(args.path).resolve()
+                    if not root.is_dir():
+                        print(f"error: --path {args.path!r} is not a directory",
+                              file=sys.stderr)
+                        return 2
+                    suffixes = {".py", ".js", ".md", ".txt", ".json",
+                                ".toml", ".yml", ".yaml", ".html",
+                                ".css", ".sh", ".c", ".h"}
+                    visited = 0
+                    for dirpath, dirnames, filenames in _os.walk(
+                            root, followlinks=False):
+                        # Bounded traversal: never materialize/sort a
+                        # whole tree; prune symlinked dirs outright.
+                        dirnames[:] = sorted(
+                            d for d in dirnames
+                            if not (_P(dirpath) / d).is_symlink())[:500]
+                        for name in sorted(filenames):
+                            visited += 1
+                            if visited > 5000 or len(arts) >= 5000:
+                                break
+                            f = _P(dirpath) / name
+                            if f.suffix.lower() not in suffixes:
+                                continue
+                            try:
+                                resolved = f.resolve()
+                                if not resolved.is_relative_to(root):
+                                    continue  # symlink escape: contained
+                                if not resolved.is_file():
+                                    continue
+                                with open(resolved, "rb") as fh:
+                                    data = fh.read(200_001)
+                                if len(data) > 200_000:
+                                    continue
+                                arts.append({
+                                    "repo": root.name, "kind": "file",
+                                    "location": str(
+                                        resolved.relative_to(root)),
+                                    "text": data.decode(
+                                        "utf-8", errors="ignore")})
+                            except OSError:
+                                continue
+                        if visited > 5000 or len(arts) >= 5000:
+                            break
+            except (OSError, ValueError) as exc:
+                print(f"error: {getattr(exc, 'strerror', None) or exc}",
+                      file=sys.stderr)
+                return 2
+            if not arts:
+                p.error("breadcrumbs needs --snapshot and/or --path with artifacts")
+            report = analyze_breadcrumbs(arts)
+            if args.json:
+                print(_strict_json(report))
+            else:
+                print(report["guardrail"])
+                print(f"artifacts={report['artifacts_scanned']} findings={len(report['findings'])} counts={report['counts_by_type']}")
+                for f in report["findings"][:100]:
+                    print(f"[{f['id']}] {f['type']} {f['repo']} {f['location']}:{f['line']} hash={f['value_sha256_prefix']} (redacted)")
+            return 0
     except (ValueError, RecursionError) as exc:
         # Belt and braces: ingest/analyze record deep nesting and
         # overflow as errors, but the CLI must never traceback on

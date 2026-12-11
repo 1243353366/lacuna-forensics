@@ -71,6 +71,7 @@ PYTHONPATH=src python3 -m lacuna generate --out ghost.jsonl --truth ghost.truth.
 PYTHONPATH=src python3 -m lacuna analyze ghost.jsonl --heartbeat 60 --skew api=17 --skew db=50 \
   --explainable-window 1700000000:1700003600:retention-rotation
 PYTHONPATH=src python3 -m unittest discover -s tests -v
+node --test tests-js/*.test.mjs
 ```
 
 Library:
@@ -133,6 +134,14 @@ never uploaded, one subject = one observation per pattern (poison
 cap), synthetic counts separate, baseline labelled uncalibrated until
 n is sufficient, one-command clear. Learning never upgrades a label
 into a verdict. Details and limits: `docs/github-archaeology.md`.
+Breadcrumb forensics on any public author/repo, in browser:
+https://1243353366.github.io/lacuna-forensics/ — paste a username,
+owner/repo, or URL; public API only, analysis client-side, no
+tracking, suspected secrets redacted (hash prefix only). User mode
+is shallow (descriptions only); owner/repo adds commits + README. CLI:
+`lacuna breadcrumbs --snapshot snap.json | --path ./repo`.
+Details: `docs/breadcrumbs.md`.
+
 Worked example on a real public account — a 29-repo alphabetical
 bulk touch, hypothesis tested component by component:
 `docs/case-study-nov3.md`.
@@ -145,6 +154,8 @@ src/lacuna/engine.py     ingest, interval timeline, absence, contradiction,
 src/lacuna/synthetic.py  Ghost in the Logs generator + separate ground truth
 src/lacuna/evaluate.py   synthetic evaluation, method published with numbers
 src/lacuna/github.py     public GitHub archaeology + counts-only learning
+src/lacuna/breadcrumbs.py accidental-breadcrumb patterns, redacted
+index.html + web/        GitHub Pages UI (public API, client-side)
 src/lacuna/cli.py        demo | analyze | generate | evaluate | github
 tests/                   unit + adversarial (malformed, tamper, extreme skew,
                          explainable absence must not overclaim)

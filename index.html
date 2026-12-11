@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lacuna — breadcrumb forensics for any public GitHub account</title>
+<meta name="description" content="Forensics of absence and accidental breadcrumbs in public GitHub artifacts. No verdict, redacted secrets, epistemology labels.">
+<style>
+body{font-family:system-ui,sans-serif;max-width:56rem;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#111;background:#fff}
+@media(prefers-color-scheme:dark){body{background:#111;color:#eee}a{color:#8ab4ff}}
+label{font-weight:600}input{width:100%;padding:.6rem;font-size:1rem;box-sizing:border-box}
+button{padding:.6rem 1rem;font-size:1rem;margin:.5rem .5rem .5rem 0;cursor:pointer}
+:focus-visible{outline:3px solid #f5c400;outline-offset:2px}
+.badge{background:#f5c400;color:#111;padding:.6rem;font-weight:700}
+pre{white-space:pre-wrap;word-break:break-word;background:#8882;padding:1rem}
+.skip{position:absolute;left:-9999px}.skip:focus{left:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<main id="main">
+<h1>Lacuna — breadcrumb forensics</h1>
+<p>Forensics of absence and accidental breadcrumbs in <strong>public</strong>
+GitHub artifacts: build paths, internal hostnames, borrowed-from
+references, debug switches, marker signatures, secret-like assignments
+(<strong>values always redacted</strong>, hash prefix only).</p>
+<p class="badge" role="img" aria-label="Disclosure: public GitHub API only, no tracking, no IP storage by this page, suspected secrets redacted">
+DISCLOSED: PUBLIC API ONLY — NO TRACKING — NO IP STORAGE BY THIS PAGE — SECRETS REDACTED</p>
+<p><strong>User mode is shallow:</strong> a username analyzes repo
+descriptions only (up to 100 repos). Use owner/repo for the deeper
+pass: description, recent commit messages, and README.</p>
+<p>Honestly: GitHub's API host necessarily sees your address to answer,
+and its rate limits apply. This page stores nothing, sends nothing
+anywhere else, and analyzes in your browser. No verdict, no attribution
+claim: pattern presence is <em>directly_present</em>, meaning is at most
+<em>plausible_explanation</em>, ordinary explanations first.</p>
+<form id="form">
+<label for="target">Public GitHub username, owner/repo, or URL</label>
+<input id="target" name="target" required autocomplete="off"
+ placeholder="e.g. 1243353366 or https://github.com/1243353366/lacuna-forensics">
+<button type="submit">Analyze public artifacts</button>
+<button type="button" id="export" disabled>Export report JSON</button>
+</form>
+<p id="status" role="status" aria-live="polite"></p>
+<section aria-labelledby="results-h"><h2 id="results-h">Results</h2>
+<div id="results"><p>No analysis yet.</p></div></section>
+<p>Source: <a href="https://github.com/1243353366/lacuna-forensics">github.com/1243353366/lacuna-forensics</a></p>
+</main>
+<script type="module" src="web/app.js"></script>
+</body>
+</html>

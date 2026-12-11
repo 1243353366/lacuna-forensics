@@ -6,7 +6,7 @@ PASS / FAIL / PARTIAL / UNTESTED / BLOCKED / INCONCLUSIVE /
 NOT APPLICABLE. **No method is claimed that was not run.** Evidence
 below is from the fix pass on top of `fb00de0` plus the re-review
 fix pass on top of `7460c36` (40 tests, demo, evaluate, seeded fuzz)
-unless stated otherwise. GitHub archaeology pass (any public author/repo, counts-only self-learning) adds 23 mocked-API tests (63 total, no live network in tests); rows updated below where the network/learning surface changes a status.
+unless stated otherwise. GitHub archaeology pass (any public author/repo, counts-only self-learning) adds 23 mocked-API tests (68 Python + 2 JS total, no live network in tests); rows updated below where the network/learning surface changes a status.
 
 Automated tests, static checks, and separate review are different
 sources of confidence and are listed separately.
@@ -147,3 +147,12 @@ evaluate numbers unchanged (see below). Live GitHub API behavior is
 UNTESTED in this pass — tests mock it by design; offline analysis was
 run against the real collected archaeology snapshot and reproduced
 the 21-repo/36s alphabetical bulk window.
+
+## Breadcrumb + web pass
+| Method | Status | Evidence |
+|---|---|---|
+| Unit (breadcrumbs) | PASS | 8 Python tests: pattern types incl. unquoted/Bearer, redaction incl. secret in repo/kind/location metadata absent from JSON, repeated emoji, junk, private/visibility exclusion, CLI symlink containment + snapshot cap |
+| JS logic | PASS | node --test tests-js/*.test.mjs 4/4: redaction incl. metadata/export, repeated author/user-agent markers, errors/truncated/self_attack parity, anchored parser (dot segments rejected, tree/query accepted) |
+| Accessibility | PARTIAL | Semantic HTML, skip link, aria-live status, focus outline, labelled input; no axe/WAVE run in this pass |
+| HTML validation | UNTESTED | No validator run here; markup kept minimal |
+| Live Pages/API | UNTESTED | Pages not yet enabled at commit time; API mocked by design in tests, fetch code inspected |

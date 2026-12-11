@@ -75,3 +75,17 @@ a different, worse tool.
   Misuse risk is insinuation about a person from metadata patterns;
   guardrails (labels, ordinary-first, Carey guardrail, verdict null)
   are the mitigation, as above.
+
+## Breadcrumb surface
+- Public artifacts only; web UI fetches api.github.com public
+  endpoints from the visitor's browser, bounded (100 repos, 30
+  commits, README capped), rate-limit partial labelled. No tracking,
+  no storage by the page; the API host necessarily sees the visitor
+  address to answer (disclosed on page).
+- Redaction mandatory: suspected secret values never emitted, only
+  type/location/SHA-256 prefix. Short values are dictionary-
+  attackable from hashes in principle; reports are sensitive,
+  rotate anything real. This tool must not become the leak.
+- Misuse risk is attribution insinuation from stray comments;
+  guardrails (ordinary-first competing explanations incl. joke/
+  fixture/false-flag, verdict null, no attribution verdict) apply.
