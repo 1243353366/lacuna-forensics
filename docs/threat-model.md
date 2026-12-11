@@ -56,3 +56,22 @@ used to insinuate wrongdoing from ordinary log loss. The guardrails —
 ordinary-first explanations, falsifiers, self-attack, `verdict: null` —
 exist because that insinuation is the failure mode. Removing them makes
 a different, worse tool.
+
+## GitHub archaeology surface
+- The only network surface is `lacuna github`: fixed host
+  `api.github.com`, redirects off-host or off-HTTPS refused, Authorization stripped on any redirect, no user-supplied URLs,
+  no HTML scraping. Public data only; private records excluded and
+  counted, never fetched. Optional token from `LACUNA_GITHUB_TOKEN`
+  env only, header-only, never stored/logged/cached/echoed.
+- Rate limits respected from headers; 403/429 stops collection with a
+  labelled partial snapshot. Bounded pagination/repo/enrichment caps;
+  truncation labelled. Cache holds public bodies + non-sensitive
+  headers only.
+- Adversarial metadata (unicode, huge descriptions, malformed API
+  JSON, wrong types) is bounded/coerced/recorded; analysis is a pure
+  function of the snapshot and strict-JSON safe.
+- Self-learning store is local counts only (no text, no identity, no
+  upload path), poison-capped per subject, clearable in one command.
+  Misuse risk is insinuation about a person from metadata patterns;
+  guardrails (labels, ordinary-first, Carey guardrail, verdict null)
+  are the mitigation, as above.

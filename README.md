@@ -64,6 +64,9 @@ not phone home to a package registry.
 ```bash
 PYTHONPATH=src python3 -m lacuna demo       # Ghost in the Logs
 PYTHONPATH=src python3 -m lacuna evaluate   # synthetic evaluation
+PYTHONPATH=src python3 -m lacuna github <username>          # any public author
+PYTHONPATH=src python3 -m lacuna github --repo owner/name   # any public repo
+PYTHONPATH=src python3 -m lacuna github --snapshot snap.json  # offline, zero network
 PYTHONPATH=src python3 -m lacuna generate --out ghost.jsonl --truth ghost.truth.json
 PYTHONPATH=src python3 -m lacuna analyze ghost.jsonl --heartbeat 60 --skew api=17 --skew db=50 \
   --explainable-window 1700000000:1700003600:retention-rotation
@@ -113,6 +116,24 @@ counterpart comparison is unavailable in the supplied evidence cannot
 be detected — a contradiction you cannot see is not one you may claim.
 Synthetic performance is not real-world validation.
 
+## GitHub archaeology
+
+Any public author, any public repo — public data only, fixed API host,
+rate-limit partials labelled, responses cached, private records
+excluded even in offline snapshots. Bulk-touch windows,
+alphabetical-script detection, provenance classes, multi-author
+structure, metadata absence, boundary syntax vs vocabulary,
+validation stratification, naming genealogy. Every claim labelled,
+competing explanations ordinary-first, verdict null, no diagnosis or
+credibility score (Carey guardrail in every report).
+
+Self-learning is a local counts-only store the user controls: pattern
+presence and rate observations per subject, never text or identity,
+never uploaded, one subject = one observation per pattern (poison
+cap), synthetic counts separate, baseline labelled uncalibrated until
+n is sufficient, one-command clear. Learning never upgrades a label
+into a verdict. Details and limits: `docs/github-archaeology.md`.
+
 ## Architecture
 
 ```
@@ -120,13 +141,15 @@ src/lacuna/engine.py     ingest, interval timeline, absence, contradiction,
                          provenance chain, epistemology, self-attack
 src/lacuna/synthetic.py  Ghost in the Logs generator + separate ground truth
 src/lacuna/evaluate.py   synthetic evaluation, method published with numbers
-src/lacuna/cli.py        demo | analyze | generate | evaluate
+src/lacuna/github.py     public GitHub archaeology + counts-only learning
+src/lacuna/cli.py        demo | analyze | generate | evaluate | github
 tests/                   unit + adversarial (malformed, tamper, extreme skew,
                          explainable absence must not overclaim)
 docs/research.md         verified sources, what each supports, limits
 docs/epistemology.md     the four labels and the rules
 docs/threat-model.md     limits, adversarial inputs, misuse risk
 docs/validation.md       validation matrix (125-method taxonomy, relevant subset)
+docs/github-archaeology.md  public-only collection, self-learning, guardrails
 ```
 
 ## Honest limits

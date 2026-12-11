@@ -1,12 +1,20 @@
-"""CLI: lacuna demo | analyze FILE | generate | evaluate"""
+"""CLI: lacuna demo | analyze FILE | generate | evaluate | github"""
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import math
 import sys
 
 from .engine import analyze, ingest_lines, parse_ts
+from .github import (GitHubClient, GitHubError, analyze_github_snapshot,
+                     baseline_comparison, clear_learning_store,
+                     default_cache_dir, default_learning_path,
+                     SNAPSHOT_MAX_BYTES, fetch_github_snapshot,
+                     load_learning_store,
+                     normalize_snapshot, save_learning_store,
+                     update_learning_store)
 from .evaluate import evaluate
 from .synthetic import HEARTBEAT, SKEW, generate
 
@@ -59,6 +67,99 @@ def _parse_windows(items, parser):
     return windows
 
 
+
+def _print_github_report(report):
+    print(report["guardrail"])
+    subj = report["subject"] or {}
+    print(f"subject={subj.get('type')}:{subj.get('name')} "
+          f"repos={report['repos_analyzed']} "
+          f"partial={report['partial']} truncated={report['truncated']}")
+    for f in report["findings"]:
+        print(f"\n[{f['id']}] ({f['label']}, tier={f['confidence_tier']}) "
+              f"{f['statement']}")
+        print("  competing (ordinary first): "
+              + "; ".join(f["competing_explanations"][:3]))
+        print("  would falsify: " + "; ".join(f["would_falsify"]))
+    base = report.get("baseline")
+    if base:
+        print(f"\nBaseline: n={base['baseline_subjects']} subject(s), "
+              f"calibration={base['calibration']}. {base['method']}.")
+    print("\nSelf-attack: " + report["self_attack"]["strongest_attack"])
+
+
+def _cmd_github(args, parser):
+    learn_path = args.learn_store or str(default_learning_path())
+    if args.clear_learning:
+        cleared = clear_learning_store(learn_path)
+        print("learning store cleared" if cleared
+              else "no learning store to clear")
+        return 0
+    sources = [bool(args.username), bool(args.repo), bool(args.snapshot)]
+    if sum(sources) != 1:
+        parser.error("github needs exactly one of USERNAME, --repo "
+                     "owner/name, or --snapshot FILE")
+    if args.max_repos < 1 or args.enrich_max < 0 or args.cache_ttl < 0:
+        parser.error("--max-repos >= 1, --enrich-max >= 0, "
+                     "--cache-ttl >= 0 required")
+    try:
+        if args.snapshot:
+            if os.path.getsize(args.snapshot) > SNAPSHOT_MAX_BYTES:
+                print(f"error: snapshot exceeds {SNAPSHOT_MAX_BYTES} "
+                      "byte offline size bound", file=sys.stderr)
+                return 2
+            with open(args.snapshot, encoding="utf-8") as fh:
+                snapshot = normalize_snapshot(json.load(fh))
+            if snapshot["errors"]:
+                print("error: " + "; ".join(snapshot["errors"]),
+                      file=sys.stderr)
+                return 2
+        else:
+            client = GitHubClient(
+                cache_dir=None if args.no_cache else
+                (args.cache_dir or str(default_cache_dir())),
+                cache_ttl=args.cache_ttl)
+            snapshot = fetch_github_snapshot(
+                username=args.username, repo=args.repo, client=client,
+                max_repos=args.max_repos, enrich_max=args.enrich_max)
+        if args.out_snapshot:
+            with open(args.out_snapshot, "w", encoding="utf-8") as fh:
+                json.dump(snapshot, fh, indent=2, allow_nan=False)
+        confirmed = None
+        if args.confirmed_labels:
+            with open(args.confirmed_labels, encoding="utf-8") as fh:
+                confirmed = json.load(fh)
+            if not isinstance(confirmed, dict):
+                print("error: confirmed labels must be a JSON object",
+                      file=sys.stderr)
+                return 2
+        report = analyze_github_snapshot(snapshot)
+        if snapshot.get("collection"):
+            report["collection"] = snapshot["collection"]
+        if not args.no_learn:
+            store, store_error = load_learning_store(learn_path)
+            if store_error:
+                report["learning_store_error"] = store_error
+                report["baseline"] = baseline_comparison(store, report)
+            else:
+                # Compare against prior baseline first, then learn.
+                report["baseline"] = baseline_comparison(store, report)
+                update_learning_store(store, report,
+                                      confirmed_labels=confirmed)
+                save_learning_store(learn_path, store)
+                report["learning_updated"] = True
+        if args.json:
+            print(_strict_json(report))
+        else:
+            _print_github_report(report)
+        return 0
+    except GitHubError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    except OSError as exc:
+        print(f"error: {exc.strerror or exc}", file=sys.stderr)
+        return 2
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="lacuna",
                                 description="Forensics of absence. No verdicts.")
@@ -80,6 +181,31 @@ def main(argv=None):
     g.add_argument("--truth", default="ghost.truth.json")
     e = sub.add_parser("evaluate", help="synthetic evaluation")
     e.add_argument("--seeds", type=int, default=20)
+    gh = sub.add_parser("github", help="archaeology on any public "
+                        "GitHub author/repo (public data only)")
+    gh.add_argument("username", nargs="?", default=None)
+    gh.add_argument("--repo", default=None, help="owner/name")
+    gh.add_argument("--snapshot", default=None,
+                    help="analyze a collected JSON snapshot offline "
+                         "(zero network)")
+    gh.add_argument("--out-snapshot", default=None,
+                    help="write the collected snapshot JSON here")
+    gh.add_argument("--max-repos", type=int, default=100)
+    gh.add_argument("--enrich-max", type=int, default=20,
+                    help="repos to enrich with commits/contents (0=off)")
+    gh.add_argument("--cache-dir", default=None)
+    gh.add_argument("--no-cache", action="store_true")
+    gh.add_argument("--cache-ttl", type=int, default=3600)
+    gh.add_argument("--learn-store", default=None,
+                    help="counts-only learning store path")
+    gh.add_argument("--no-learn", action="store_true",
+                    help="do not read or update the learning store")
+    gh.add_argument("--clear-learning", action="store_true",
+                    help="delete the learning store and exit")
+    gh.add_argument("--confirmed-labels", default=None,
+                    help="JSON file of user-confirmed detector outcomes "
+                         "{detector: {confirmed: n, refuted: n}}")
+    gh.add_argument("--json", action="store_true")
     args = p.parse_args(argv)
 
     try:
@@ -135,6 +261,8 @@ def main(argv=None):
                         "vacuous perfect scores")
             print(_strict_json(evaluate(range(args.seeds))))
             return 0
+        if args.cmd == "github":
+            return _cmd_github(args, p)
     except (ValueError, RecursionError) as exc:
         # Belt and braces: ingest/analyze record deep nesting and
         # overflow as errors, but the CLI must never traceback on

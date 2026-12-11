@@ -6,7 +6,7 @@ PASS / FAIL / PARTIAL / UNTESTED / BLOCKED / INCONCLUSIVE /
 NOT APPLICABLE. **No method is claimed that was not run.** Evidence
 below is from the fix pass on top of `fb00de0` plus the re-review
 fix pass on top of `7460c36` (40 tests, demo, evaluate, seeded fuzz)
-unless stated otherwise.
+unless stated otherwise. GitHub archaeology pass (any public author/repo, counts-only self-learning) adds 23 mocked-API tests (63 total, no live network in tests); rows updated below where the network/learning surface changes a status.
 
 Automated tests, static checks, and separate review are different
 sources of confidence and are listed separately.
@@ -24,8 +24,8 @@ sources of confidence and are listed separately.
 | 7 | Configuration | PASS | CLI flags validated: bad skew/heartbeat/seeds/window produce clean errors (exit 2 / argparse), tested |
 | 8 | Schema | PARTIAL | Record/parameter schema enforced at ingest (field coercion, errors recorded); no formal JSON Schema published |
 | 9 | Build | PARTIAL | setuptools config present; package build (`python -m build`) not run in this pass |
-| 10 | Unit | PASS | 40 unittest tests pass (`python3 -m unittest discover -s tests`) |
-| 11 | Basic integration | PASS | demo/analyze/generate/evaluate CLI paths exercised; analyze --json strict-JSON checked in tests |
+| 10 | Unit | PASS | 58 unittest tests pass (40 engine + 18 GitHub archaeology, mocked API, no live network) |
+| 11 | Basic integration | PASS | demo/analyze/generate/evaluate/github CLI paths exercised; github offline snapshot + clear-learning CLI tested; --json strict-JSON checked |
 | 12 | Input | PASS | Adversarial input tests: unhashable fields, mixed seq types, malformed windows, string/NaN skew+heartbeat, NaN/Infinity JSON constants rejected; re-review: nesting capped at 100 levels (`_clean_value`/ingest/analyze, ~2000-deep JSON field nulled+recorded, ~10000-deep parser recursion recorded+skipped, direct nested list + self-referential structures recorded), seq=inf/1e999 recorded like ts=inf, huge-int ts/skew/heartbeat recorded not crashed |
 | 13 | Output | PASS | Strict JSON output asserted (`allow_nan=False`) across tests incl. fuzz; verdict always null; labels always in LABELS; re-review: extreme finite ts±skew (1e308±1e308) interval rejected+recorded instead of inf, heartbeat gap/ratio overflow reported as null counts, library report always strict-JSON serializable (500-trial extreme-value fuzz probe) |
 | 14 | Error handling | PASS | Missing file -> clean stderr + exit 2; bad CLI values -> parser error; malformed lines recorded, never silent |
@@ -42,9 +42,10 @@ sources of confidence and are listed separately.
 | Memory/resource | PASS | Huge gap bounded: count+range, listing capped at 100, completes ~0.0s; evaluation via range arithmetic |
 | Performance | PARTIAL | Huge-gap timing measured; no systematic benchmark suite |
 | Coverage | UNTESTED | stdlib `trace` could not run the suite in this environment; no coverage number claimed |
-| Secret scanning | PARTIAL | Grep for key/secret/password/token assignments: none found. Not a dedicated scanner |
-| SAST | PARTIAL | Grep for eval/exec/subprocess/socket/urllib/pickle: none in src. Not a real SAST tool |
-| E2E / API contract / database / state-transition / compatibility / cross-platform / load / stress / CI-CD / DAST / dependency-vuln scan | NOT APPLICABLE or UNTESTED | No server, database, network, or CI in this repo (NOT APPLICABLE: database, DAST, load). Cross-platform and CI UNTESTED — not run here |
+| Secret scanning | PARTIAL | Grep-level; GitHub token is env-only/header-only and a test asserts it never appears in snapshot or cache files. Not a dedicated scanner |
+| SAST | PARTIAL | Grep-level. Network surface now exists by design: urllib only in github.py, fixed host api.github.com, off-host redirects refused, tested via mock opener URL assertions. No eval/exec/subprocess/pickle. Not a real SAST tool |
+| API contract | PARTIAL | GitHub REST consumption tested against mocked responses (pagination, rate-limit 403 partial, 404, malformed JSON, enrichment). Live API not exercised in tests by design |
+| E2E / database / state-transition / compatibility / cross-platform / load / stress / CI-CD / DAST / dependency-vuln scan | NOT APPLICABLE or UNTESTED | No server, database, or CI in this repo (NOT APPLICABLE: database, DAST, load). Cross-platform and CI UNTESTED — not run here |
 
 ## Advanced / adversarial (relevant subset of 36-60)
 
@@ -55,7 +56,8 @@ sources of confidence and are listed separately.
 | Threat modeling | PASS | `docs/threat-model.md`: adversarial inputs, misuse risk, limits incl. truncation-without-anchor |
 | Cryptographic | PARTIAL | SHA-256 hash chain tested for tamper/reorder/truncation/extra/underscore-field tamper. No signatures/timestamping implemented (RFC 3161 is upgrade path, not claimed) |
 | Data integrity | PASS | Full-body hashing (only `_line`/`_ts` excluded); anchored verification; unanchored truncation explicitly reported not-checked |
-| Mutation / differential / metamorphic / concurrency / chaos / pen-test / supply-chain / container / IaC / authN / authZ | NOT APPLICABLE / UNTESTED | No concurrency, containers, IaC, accounts, or network surface (NOT APPLICABLE). Mutation/differential/pen-test UNTESTED — not run |
+| AuthN/AuthZ | PARTIAL | Optional env token header-only, never persisted (tested); public-only boundary: private records excluded incl. offline snapshots (tested). No accounts of our own |
+| Mutation / differential / metamorphic / concurrency / chaos / pen-test / supply-chain / container / IaC | NOT APPLICABLE / UNTESTED | No concurrency, containers, or IaC (NOT APPLICABLE). Mutation/differential/pen-test UNTESTED — not run |
 
 ## Expert (relevant subset of 61-85)
 
@@ -73,7 +75,9 @@ sources of confidence and are listed separately.
 | Method | Status | Evidence |
 |---|---|---|
 | Calibration honesty | PASS | Synthetic numbers published with method, unscored detectors named, zero-seed vacuous scores rejected, dynamic seed count in method string |
-| Model evaluation / dataset / leakage / drift / hallucination / prompt injection / etc. | NOT APPLICABLE | No ML model, no training data, no LLM in the loop. Synthetic generator is labelled synthetic, ground truth kept separate |
+| Drift / poisoning (learning store) | PARTIAL | Counts-only store, one subject = one observation per pattern/rate, confirmed labels allowlisted+capped, synthetic separate from field, baseline labelled uncalibrated/provisional/field by n; all tested. Long-run drift behavior UNTESTED (no field history yet) |
+| Dataset / leakage | PARTIAL | Learning store holds no text/identity (tested: subject name and description absent from store JSON); synthetic ground truth kept separate from evidence |
+| Model evaluation / hallucination / prompt injection / etc. | NOT APPLICABLE | No ML model, no LLM in the loop. Self-learning is counting, not training |
 
 ## Forensics (101-115)
 
@@ -124,3 +128,22 @@ against the original value so inf/1e999 is recorded like ts.
 Regression tests per defect (8 added, 40 total). Retest: 40/40 pass,
 demo unchanged (205 records, 7 findings, provenance valid), evaluate
 reproduces 1.000/1.000 gap and 1.000/0.667 contradiction numbers.
+
+GitHub archaeology pass: method = mocked-API unit/integration +
+adversarial metadata tests. Evidence: 23 new tests (pagination cap/
+truncation, any-author single repo, rate-limit partial, 404/malformed/
+bad-name clean errors, token never in snapshot/cache, cache hit,
+enrichment authors/surface, alphabetical-script detection,
+bulk-without-alphabetical, multi-author/provenance/absence/strata,
+private exclusion (incl. truthy/visibility variants) + adversarial
+metadata strict JSON, redirect https-only + Authorization stripping
+(same-host downgrade regression), future-cache rejection, offline
+snapshot repo cap, poisoned learning-store load sanitization
+(SECRETNAME injection, pattern/rate clamps), offline snapshot
+formats, learning counts-only/baseline labels, poison cap,
+synthetic/field separation, save/load/clear/corrupt store, CLI
+snapshot+clear, one-source enforcement). Retest: 63/63 pass; demo and
+evaluate numbers unchanged (see below). Live GitHub API behavior is
+UNTESTED in this pass — tests mock it by design; offline analysis was
+run against the real collected archaeology snapshot and reproduced
+the 21-repo/36s alphabetical bulk window.
