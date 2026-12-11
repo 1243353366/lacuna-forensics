@@ -68,6 +68,7 @@ PYTHONPATH=src python3 -m lacuna github <username>          # any public author
 PYTHONPATH=src python3 -m lacuna github --repo owner/name   # any public repo
 PYTHONPATH=src python3 -m lacuna github --snapshot snap.json  # offline, zero network
 PYTHONPATH=src python3 -m lacuna ai-breadcrumbs --path ./some-repo  # helpful/nuisance/forensic + taxonomy
+PYTHONPATH=src python3 -m lacuna recon --snapshot recon.json  # authorized recon, offline default
 PYTHONPATH=src python3 -m lacuna generate --out ghost.jsonl --truth ghost.truth.json
 PYTHONPATH=src python3 -m lacuna analyze ghost.jsonl --heartbeat 60 --skew api=17 --skew db=50 \
   --explainable-window 1700000000:1700003600:retention-rotation
@@ -155,6 +156,19 @@ proof: no authorship verdict, no detector score. Python/CLI only —
 web parity not implemented. Details and baseline method:
 `docs/ai-breadcrumbs.md`.
 
+Authorized reconnaissance intelligence (`lacuna recon --snapshot
+recon.json`, offline by default, zero network): explicit approved
+scope per asset with a named authorization reference, discovery
+permission separate from testing permission, DNS/TLS/HTTP/API/cloud/
+identity/behavioral observations, correlation across independent
+layers, drift and negative-space anomaly detection, SHA-256 evidence
+hashes, adjudication into confirmed facts / plausible hypotheses /
+false positives / unresolved, and exposure/sensitivity/confidence/
+persistence/reachability/reproducibility/impact reported separately,
+never collapsed. No exploitation, credential attacks, enumeration,
+authentication bypass, or port scanning under either permission.
+Details: `docs/recon.md`.
+
 Worked example on a real public account — a 29-repo alphabetical
 bulk touch, hypothesis tested component by component:
 `docs/case-study-nov3.md`.
@@ -181,6 +195,8 @@ docs/github-archaeology.md  public-only collection, self-learning, guardrails
 docs/ai-breadcrumbs.md      artifact taxonomy, baseline method, limits
 docs/case-study-nov3.md  real-account bulk-touch case study, labelled claims
 docs/leak-taxonomy.md    all-layers leaks, attribution levels, analyzer bounds
+docs/recon.md            authorized recon intelligence, scope/permissions/metrics
+src/lacuna/recon.py      asset/observation/correlation/anomaly/evidence/adjudication
 ```
 
 ## Honest limits

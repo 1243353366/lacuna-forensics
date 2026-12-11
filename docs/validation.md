@@ -273,3 +273,16 @@ deliberate provenance records in every report.
 | Performance | PARTIAL | Trigger-gated whole-text regex + aggregated counting after profiling (per-match loop and ungated secret scans removed); 16-test file ~2.5s dominated by the 5,000-artifact bound test, self-scan ~1.6s. No committed benchmark; trigger-dense corpora at the 20M-char cap will be slower |
 | Lint / type checking / SAST / secret scanner | UNTESTED | Ruff/mypy/Semgrep/Gitleaks unavailable here, not installed (supply-chain cost); compileall + grep-level checks only, as above |
 | Independent adversarial review | UNTESTED | Builder-authored pass; separate reviewer has not reviewed this module. Not claimed |
+
+## Authorized recon pass (2026-12-11)
+
+`src/lacuna/recon.py` + `lacuna recon --snapshot [--live] [--testing]`
++ `docs/recon.md`. Six layers (asset/observation/correlation/
+anomaly/evidence/adjudication), offline snapshot default.
+
+| Method | Status | Evidence |
+|---|---|---|
+| Unit + adversarial (recon) | PASS | 22 tests: authorization_ref required, expired scope analyzes nothing + live refused, unapproved asset/layer/no-discovery observations excluded and absent from report, forbidden actions (exploit/credential/enumeration/bypass/port-scan) denied when requested, offline default zero network (socket/opener patched to raise), negative-space/drift/contradiction/correlation adjudication, known-change false positive, metrics separate with basis and no combined/severity score keys, evidence chain deterministic + tamper check, sensitive values redacted, junk input strict JSON |
+| Live collection bounds | PASS (mocked) | Exact declared asset only (one URL asserted), testing repeat requires per-asset testing_permission, instability stop after repeated 503, request cap + rate-limit sleep asserted. Live network UNTESTED in tests by design |
+| Calibration / FP-FN rates | UNTESTED | Metrics are disclosed heuristics; no real-estate benchmark, no rate claimed |
+| Independent adversarial review | UNTESTED | Builder-authored pass; separate reviewer has not reviewed this module. Not claimed |

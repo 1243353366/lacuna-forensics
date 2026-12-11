@@ -168,9 +168,14 @@ license. Lacuna's own surfaces are bounded:
   storage by the page beyond what the page discloses. The taxonomy
   above is documented so visitors know what a page *could* collect —
   and can check that this one does not.
-- **No active probing.** No scanning, no connecting to a subject's
-  systems, no reverse lookups to enrich an identity, no retaliation.
-  Passive, supplied, public evidence only.
+- **No active probing of subjects.** No scanning, no connecting to a
+  subject's systems, no reverse lookups to enrich an identity, no
+  retaliation. The one bounded exception is authorized
+  reconnaissance of the operator's own explicitly approved assets
+  (`docs/recon.md`): exact declared assets only, rate/request caps,
+  stop on instability, discovery permission separate from testing
+  permission, and no exploitation/enumeration/bypass ever. Everyone
+  else: passive, supplied, public evidence only.
 - **Attribution stops at the evidenced level** (section 6), with
   competing explanations ordinary-first and `verdict: null`.
 

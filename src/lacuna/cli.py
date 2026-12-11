@@ -18,6 +18,7 @@ from .github import (GitHubClient, GitHubError, analyze_github_snapshot,
 from .evaluate import evaluate
 from .breadcrumbs import analyze_breadcrumbs, artifacts_from_snapshot
 from .ai_breadcrumbs import analyze_ai_breadcrumbs
+from .recon import ReconError, analyze_recon
 from .synthetic import HEARTBEAT, SKEW, generate
 
 
@@ -283,6 +284,21 @@ def main(argv=None):
     ab.add_argument("--snapshot", default=None, help="github snapshot JSON, offline")
     ab.add_argument("--path", default=None, help="local directory to scan (bounded)")
     ab.add_argument("--json", action="store_true")
+    rc = sub.add_parser("recon", help="authorized recon intelligence "
+                        "(offline snapshot default; explicit approved "
+                        "scope; no exploitation/enumeration/bypass)")
+    rc.add_argument("--snapshot", required=True,
+                    help="recon snapshot JSON with scope.approved_assets")
+    rc.add_argument("--live", action="store_true",
+                    help="bounded live reads of exact approved assets "
+                         "only (default: offline, zero network)")
+    rc.add_argument("--testing", action="store_true",
+                    help="behavioral repeat reads; still requires "
+                         "per-asset testing_permission")
+    rc.add_argument("--min-interval", type=float, default=1.0,
+                    help="seconds between live requests (>= 0)")
+    rc.add_argument("--max-requests", type=int, default=100)
+    rc.add_argument("--json", action="store_true")
     args = p.parse_args(argv)
 
     try:
@@ -387,6 +403,45 @@ def main(argv=None):
                     mark = "present" if r["present_in_scan"] else "absent"
                     print(f"  [{mark}] {r['recommendation']}: "
                           f"{r['detail']}")
+            return 0
+        if args.cmd == "recon":
+            if args.min_interval < 0 or args.max_requests < 0:
+                p.error("--min-interval/--max-requests must be >= 0")
+            try:
+                from pathlib import Path as _P
+                if _P(args.snapshot).stat().st_size > SNAPSHOT_MAX_BYTES:
+                    print("error: snapshot exceeds size bound",
+                          file=sys.stderr)
+                    return 2
+                with open(args.snapshot, encoding="utf-8") as fh:
+                    snapshot = json.load(fh)
+                report = analyze_recon(
+                    snapshot, live=args.live, testing=args.testing,
+                    min_interval=args.min_interval,
+                    max_requests=args.max_requests)
+            except (OSError, ValueError) as exc:
+                print(f"error: {exc}", file=sys.stderr)
+                return 2
+            if args.json:
+                print(_strict_json(report))
+            else:
+                print(report["guardrail"])
+                print(f"mode={report['mode']} network_calls="
+                      f"{report['network_calls']} assets="
+                      f"{report['assets_inventoried']} observations="
+                      f"{report['observations_analyzed']} findings="
+                      f"{len(report['findings'])} scope_violations="
+                      f"{len(report['scope_violations'])} "
+                      f"denied_actions={len(report['denied_actions'])}")
+                print("adjudication: " + ", ".join(
+                    f"{k}={len(v)}" for k, v in
+                    report["adjudication"].items()))
+                for f in report["findings"][:100]:
+                    print(f"[{f['id']}] {f['kind']} "
+                          f"({f['adjudication']}, {f['label']}) "
+                          f"{f['statement']}")
+                    print("  metrics (separate): " + ", ".join(
+                        f"{k}={v}" for k, v in f["metrics"].items()))
             return 0
     except (ValueError, RecursionError) as exc:
         # Belt and braces: ingest/analyze record deep nesting and
