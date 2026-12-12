@@ -106,6 +106,10 @@ PATTERNS = [
     ("author_marker",
      re.compile(r"(?i)\bAUTHOR\b\s*[:=]?\s*['\"]([^'\"]+)['\"]"),
      1, "author/handle marker (value redacted)"),
+    ("fbmd_metadata",
+     re.compile(r"\b(FBMD[0-9A-Fa-f]{8,})\b"),
+     1, "FBMD-shaped IPTC metadata identifier in text (value redacted); "
+        "presence directly_present, purpose unknown"),
     ("todo_fixme",
      re.compile(r"\b(TODO|FIXME)\b"),
      None, "TODO/FIXME marker"),
@@ -151,6 +155,7 @@ _TRIGGERS = {
     "fake_variable_name": ("definitely_not", "not_a_password",
                            "secret_nuclear", "totally_not"),
     "author_marker": ("author",),
+    "fbmd_metadata": ("fbmd",),
 }
 # Patterns whose necessary condition is not a plain substring:
 # disabled_feature also matches `if 0:`, timestamp_comment needs a

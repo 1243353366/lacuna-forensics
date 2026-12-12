@@ -7,8 +7,9 @@ TODO/FIXME near secret vocabulary, build/home paths with usernames,
 internal hostnames, hard-coded user-agents, borrowed-from and
 named-person references, debug/admin bypass patterns, disabled
 features, frustration comments, timestamped comments, joke variable
-names, author markers, and emoji/marker signatures repeated across
-repos.
+names, author markers, FBMD-shaped IPTC metadata identifiers in text
+(value redacted, purpose unknown — see `docs/meta-image-metadata.md`),
+and emoji/marker signatures repeated across repos.
 
 **Redaction is mandatory.** A suspected secret value is never
 printed — including when it appears in artifact metadata

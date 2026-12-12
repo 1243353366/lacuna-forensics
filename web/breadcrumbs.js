@@ -26,6 +26,7 @@ export const PATTERNS = [
   ["timestamp_comment", /\b(20\d\d[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}\/\d{1,2}\/20\d\d)\b[^\n]{0,40}?\b(\d{1,2}:\d{2}\s*(?:AM|PM)?)\b/g, 0, "dated/timestamped comment-like text"],
   ["fake_variable_name", /\b(definitely_not_\w+|not_a_password|secret_nuclear\w*|totally_not_\w+)\b/gi, 0, "joke/fake secret variable name"],
   ["author_marker", /\bAUTHOR\b\s*[:=]?\s*['"]([^'"]+)['"]/gi, 1, "author/handle marker (value redacted)"],
+  ["fbmd_metadata", /\b(FBMD[0-9A-Fa-f]{8,})\b/g, 1, "FBMD-shaped IPTC metadata identifier in text (value redacted); purpose unknown"],
   ["todo_fixme", /\b(TODO|FIXME)\b/g, 0, "TODO/FIXME marker"],
 ];
 async function hashPrefix(v) {
