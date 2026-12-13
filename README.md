@@ -196,6 +196,7 @@ docs/ai-breadcrumbs.md      artifact taxonomy, baseline method, limits
 docs/case-study-nov3.md  real-account bulk-touch case study, labelled claims
 docs/leak-taxonomy.md    all-layers leaks, attribution levels, analyzer bounds
 docs/recon.md            authorized recon intelligence, scope/permissions/metrics
+docs/positive-negative-relational-space.md  space framework + opposite-instructions experiment
 src/lacuna/recon.py      asset/observation/correlation/anomaly/evidence/adjudication
 ```
 
