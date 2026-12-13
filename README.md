@@ -197,6 +197,7 @@ docs/case-study-nov3.md  real-account bulk-touch case study, labelled claims
 docs/leak-taxonomy.md    all-layers leaks, attribution levels, analyzer bounds
 docs/recon.md            authorized recon intelligence, scope/permissions/metrics
 docs/positive-negative-relational-space.md  space framework + opposite-instructions experiment
+docs/scope-and-test-quality.md  scope buckets + test-quality criteria (count is not coverage)
 src/lacuna/recon.py      asset/observation/correlation/anomaly/evidence/adjudication
 ```
 
