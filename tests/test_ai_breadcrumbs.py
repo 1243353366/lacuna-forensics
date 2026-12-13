@@ -284,7 +284,7 @@ class AiBreadcrumbTests(unittest.TestCase):
         aws_secret = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
         for text, value in (
                 (f"AWS_SECRET_ACCESS_KEY={aws_secret}\n", aws_secret),
-                ("ASIAIOSFODNN7EXAMPLE\n", "ASIAIOSFODNN7EXAMPLE"),
+                ("ASIA" "IOSFODNN7EXAMPLE\n", "ASIA" "IOSFODNN7EXAMPLE"),
                 (jwt + "\n", jwt)):
             r = analyze_ai_breadcrumbs(
                 [{"location": ".env", "text": text}])

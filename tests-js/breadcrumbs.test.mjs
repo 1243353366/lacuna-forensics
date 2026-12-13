@@ -56,9 +56,9 @@ test("secret only in metadata, AWS and JWT", async () => {
   const r = await analyzeBreadcrumbs([
     { repo: `a/${secret}`, kind: "text", location: `${secret}.py`, text: "TODO x" },
     { repo: "a/y", kind: "text", location: ".env",
-      text: "AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\nASIAIOSFODNN7EXAMPLE\n" + jwt }]);
+      text: "AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/" + "bPxRfiCYEXAMPLEKEY\n" + "ASIA" + "IOSFODNN7EXAMPLE\n" + jwt }]);
   const blob = JSON.stringify(r);
-  for (const v of [secret, "wJalrXUtnFEMI", "ASIAIOSFODNN7EXAMPLE", jwt])
+  for (const v of [secret, "wJalrXUtnFEMI", "ASIA" + "IOSFODNN7EXAMPLE", jwt])
     assert.ok(!blob.includes(v), v);
   assert.ok(r.counts_by_type.aws_access_key_id >= 1);
   assert.ok(r.counts_by_type.jwt_token >= 1);

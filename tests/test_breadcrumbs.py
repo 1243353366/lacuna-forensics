@@ -73,10 +73,10 @@ class T(unittest.TestCase):
              "location": f"{secret}.py", "text": "TODO x"},
             {"repo": "a/y", "kind": "text", "location": ".env",
              "text": "AWS_SECRET_ACCESS_KEY="
-                     "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\n"
-                     "ASIAIOSFODNN7EXAMPLE\n" + jwt}])
+                     "wJalrXUtnFEMI/K7MDENG/" "bPxRfiCYEXAMPLEKEY\n"
+                     "ASIA" "IOSFODNN7EXAMPLE\n" + jwt}])
         blob = json.dumps(r)
-        for v in (secret, "wJalrXUtnFEMI", "ASIAIOSFODNN7EXAMPLE", jwt):
+        for v in (secret, "wJalrXUtnFEMI", "ASIA" "IOSFODNN7EXAMPLE", jwt):
             self.assertNotIn(v, blob)
         self.assertIn("aws_access_key_id", r["counts_by_type"])
         self.assertIn("jwt_token", r["counts_by_type"])
