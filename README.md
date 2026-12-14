@@ -214,3 +214,13 @@ src/lacuna/recon.py      asset/observation/correlation/anomaly/evidence/adjudica
 
 Experimental. Cutting edge in the sense that the edge is where the
 evidence stops. It was not supposed to be public; it is anyway.
+
+---
+
+Part of a connected body of work on evidence, amplification, and extraction:
+[Cage the Amplification](https://github.com/1243353366/cage-the-amplification) ·
+[Causation](https://github.com/1243353366/causation) ·
+[cognitive-stylometry-lab](https://github.com/1243353366/cognitive-stylometry-lab) ·
+[Lacuna](https://github.com/1243353366/lacuna-forensics) ·
+[one-pixel-tollbooth](https://github.com/1243353366/one-pixel-tollbooth) ·
+[aadi-forge](https://github.com/1243353366/aadi-forge)
